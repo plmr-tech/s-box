@@ -84,6 +84,16 @@ finite-field-structured S-boxes in the open literature are π/Streebog and the
 BelT family). Finding a new one would require scanning exotic/less-standard
 S-box tables beyond the inverse-based mainstream.
 
+## Hunt at scale: 52 real S-boxes
+
+`analysis/hunt.py` runs the detector over the public "Big Fat SBox List"
+(`8bit.yaml`): 52 distinct bijective 8-bit S-boxes from real ciphers. Result
+(`results/hunt_52_sboxes.txt`): **only STREEBOG and KUZNYECHIK light up** (the
+same π, gap 62, field 0x11D, g=0x02). All 50 others — AES, ARIA.S2, E2, ZUC.S0,
+ZUC.S1, Zorro, Whirlpool, Twofish.P0/P1, Turing, … — are flat (gap ≤ 2). So on a
+large real-world corpus the detector has zero false positives and flags only the
+known family; no previously-unsuspected logarithmic S-box exists there.
+
 ## Why it matters
 Perrin reverse-engineered `pi` via its LAT and algebraic decomposition. This is a
 different, cheap, independent signal that pinpoints the same hidden field (0x11D)

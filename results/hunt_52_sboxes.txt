@@ -1,0 +1,11 @@
+Hunt over the "Big Fat SBox List" 8bit.yaml (52 distinct bijective 8-bit S-boxes).
+Cheap a=0 field-scan log-detector. Threshold gap >= 4.
+
+LOG hits (gap >= 4): only STREEBOG and KUZNYECHIK (both the same pi):
+  field 0x11D, generator 0x02, gap 62.
+
+All 50 other real-world S-boxes are flat (gap <= 2), including:
+  AES, ARIA.S2, E2, ZUC.S0, ZUC.S1, Zorro, Whirlpool, Twofish.P0/P1, Turing, ...
+
+=> Zero false positives on 52 real designs; the detector flags only the
+   Streebog/Kuznyechik family. No previously-unsuspected logarithmic S-box found.

@@ -312,8 +312,10 @@ The signal is also specific and statistically calibrated: over $400$ random
 permutations the cross-field gap never exceeds $3$ (median $0$, p99 $2$), so a gap
 $\ge 4$ is the false-positive threshold; on a battery of independently designed
 S-boxes (AES, the bare inverse power map $x^{254}$) the gap is $\le 2$, while
-$\pi$'s gap is $62$ --- about $15\times$ the threshold. Only the $\pi$-shape lights
-up. This is an
+$\pi$'s gap is $62$ --- about $15\times$ the threshold. Run over a public corpus of
+$52$ real 8-bit S-boxes (AES, ARIA, ZUC, Whirlpool, Twofish, Zorro, \dots), the
+detector fires on exactly two entries, Streebog and Kuznyechik --- the same
+$\pi$ --- and on nothing else. Only the $\pi$-shape lights up. This is an
 independent, decomposition-free counterpart to the reverse-engineering
 of Perrin and Udovenko. Its scope is the ``logarithm then output-linear'' shape of
 $\pi$: output-side linear wrapping preserves the resonance, so $\pi$ is caught
