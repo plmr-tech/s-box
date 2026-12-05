@@ -29,6 +29,26 @@ def test_log_explodes_exp_flat():
     assert al[0] == 0x02, "взрыв должен быть при c=g (образующий)"
 
 
+
+
+def test_log_proposition_lower_bound():
+    """∇_g(0,1) = 2^{n-1}-1 для чистого лога (n=8 -> 127), при c=g, a=0, b=1."""
+    exp, log = log_exp_tables(0x11D, 0x02)
+    # c=g=2, a=0: считаем ∇
+    def fmul(a, b, mod=0x11D):
+        r = 0
+        while b:
+            if b & 1: r ^= a
+            b >>= 1; a <<= 1
+            if a & 0x100: a ^= mod
+        return r & 0xFF
+    cnt = [0]*256
+    for x in range(256):
+        cnt[log[fmul(2, x) ^ 0] ^ log[x]] += 1
+    assert cnt[1] == 2**7 - 1 == 127
+    assert max(cnt) == 127
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):
