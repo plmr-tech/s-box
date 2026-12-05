@@ -30,7 +30,7 @@ project code only references them.
 - Official BelT specification: https://github.com/bcrypto/belt
 
 ## S-box tables in the code
-The π values (`src/dilithium/sbox.py`) are taken from RFC 7801 §4.1.
-The BelT H values (`src/dilithium/belt_sbox.py`) were cross-checked against the
+The π values (`src/sbox/sbox.py`) are taken from RFC 7801 §4.1.
+The BelT H values (`src/sbox/belt_sbox.py`) were cross-checked against the
 two implementations above. Both tables are published parameters of national
 standards.

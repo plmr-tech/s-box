@@ -18,8 +18,8 @@ except Exception:
     pass
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from dilithium.sbox import PI          # noqa: E402
-from dilithium.belt_sbox import H      # noqa: E402
+from sbox import PI          # noqa: E402
+from sbox import H      # noqa: E402
 
 N = 256
 

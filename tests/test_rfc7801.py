@@ -8,7 +8,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from dilithium import (  # noqa: E402
+from sbox import (  # noqa: E402
     s_transform, r_transform, l_transform,
     encrypt_block, decrypt_block, key_schedule,
 )

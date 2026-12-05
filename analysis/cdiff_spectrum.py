@@ -24,8 +24,8 @@ except Exception:
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 sys.path.insert(0, os.path.dirname(__file__))   # to import tklog_reproduce
-from dilithium.sbox import PI                 # noqa: E402
-from dilithium.gf import gf_mul               # multiplication in the cipher field 0x1C3
+from sbox import PI                 # noqa: E402
+from sbox import gf_mul               # multiplication in the cipher field 0x1C3
 
 # log table in the HIDDEN structure field (0x11D), to view the spectrum by log(c)
 from tklog_reproduce import LOG as LOG_HIDDEN  # noqa: E402

@@ -1,7 +1,7 @@
 # S-box π analysis: what was computed (Stage 2)
 
 Script: `analysis/sbox_structure.py`. Numeric dump: `results/sbox_metrics.txt`.
-All values come from our π in `src/dilithium/sbox.py`.
+All values come from our π in `src/sbox/sbox.py`.
 
 ## Computed properties of π
 

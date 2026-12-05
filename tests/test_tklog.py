@@ -5,7 +5,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "analysis"))
 
-from dilithium.sbox import PI          # noqa: E402
+from sbox import PI          # noqa: E402
 from tklog_reproduce import tklog_pi   # noqa: E402
 
 

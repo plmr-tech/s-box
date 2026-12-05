@@ -6,7 +6,7 @@ genuinely random permutation has no such description.
 Source of the construction: L. Perrin, "Partitions in the S-Box of Streebog and
 Kuznyechik", ToSC 2019, Appendix E (SAGE script). Here it is rewritten in pure
 Python and checked byte for byte against the official pi table in
-src/dilithium/sbox.py.
+src/sbox/sbox.py.
 
 KEY DETAIL: pi's structure is defined over GF(2^8) with modulus
 x^8+x^4+x^3+x^2+1 = 0x11D, whereas the Kuznyechik cipher itself works in the
@@ -23,7 +23,7 @@ except Exception:
     pass
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from dilithium.sbox import PI  # noqa: E402
+from sbox import PI  # noqa: E402
 
 # --- the field in which pi's structure is defined (NOT the cipher field) ----
 TKLOG_MODULUS = 0x11D   # x^8 + x^4 + x^3 + x^2 + 1

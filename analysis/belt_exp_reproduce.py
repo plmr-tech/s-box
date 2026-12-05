@@ -2,7 +2,7 @@
 
 Source: Perrin & Udovenko, "Exponential S-Boxes: a Link Between the S-Boxes of
 BelT and Kuznyechik/Streebog", ToSC 2016(2), Appendix A (SAGE script). Rewritten
-in pure Python and checked against the H table in src/dilithium/belt_sbox.py.
+in pure Python and checked against the H table in src/sbox/belt_sbox.py.
 
 Construction: H = omega_H o exp_{lambda,10}, where
   - the field is GF(2^8) with modulus x^8+x^6+x^5+x+1 = 0x163;
@@ -18,7 +18,7 @@ except Exception:
     pass
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from dilithium.belt_sbox import H as H_OFFICIAL  # noqa: E402
+from sbox import H as H_OFFICIAL  # noqa: E402
 
 BELT_MOD = 0x163      # x^8 + x^6 + x^5 + x + 1
 G = 0x4A              # exponential base (from the paper's SAGE script)

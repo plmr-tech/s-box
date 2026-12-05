@@ -5,7 +5,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "analysis"))
 
-from dilithium.belt_sbox import H              # noqa: E402
+from sbox import H              # noqa: E402
 from belt_exp_reproduce import belt_H          # noqa: E402
 from log_vs_exp import log_exp_tables, max_delta_c  # noqa: E402
 

@@ -9,8 +9,8 @@ try: sys.stdout.reconfigure(encoding="utf-8")
 except Exception: pass
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 sys.path.insert(0, os.path.dirname(__file__))
-from dilithium.sbox import PI
-from dilithium.gf import gf_mul            # cipher field 0x1C3
+from sbox import PI
+from sbox import gf_mul            # cipher field 0x1C3
 from tklog_reproduce import LOG as LOG_H   # hidden field 0x11D
 
 N = 256; PIm = bytes(PI)

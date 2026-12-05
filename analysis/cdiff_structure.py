@@ -19,8 +19,8 @@ except Exception:
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 sys.path.insert(0, os.path.dirname(__file__))
-from dilithium.sbox import PI          # noqa: E402
-from dilithium.gf import gf_mul        # cipher field 0x1C3
+from sbox import PI          # noqa: E402
+from sbox import gf_mul        # cipher field 0x1C3
 from tklog_reproduce import LOG as LOG_HIDDEN, EXP as EXP_HIDDEN  # noqa: E402
 
 N = 256

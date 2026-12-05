@@ -16,7 +16,7 @@ except Exception:
     pass
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from dilithium.belt_sbox import H  # noqa: E402
+from sbox import H  # noqa: E402
 
 N = 256
 Hm = bytes(H)

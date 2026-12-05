@@ -20,7 +20,7 @@ except Exception:
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 sys.path.insert(0, os.path.dirname(__file__))
-from dilithium.sbox import PI, PI_INV        # noqa: E402
+from sbox import PI, PI_INV        # noqa: E402
 
 N = 256
 P = bytes(PI)
