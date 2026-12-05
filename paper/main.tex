@@ -56,9 +56,21 @@ one of them an inversion symmetry $\delta_c=\delta_{c^{-1}}$ of the extended
 differential. Exponential S-boxes show no such effect. This explains why
 $\pi$ (logarithmic) is extended-differentially weak while the BelT $H$
 (exponential) is immune ($\delta_c\le 10$ in all fields we tested), even
-though both descend from field power maps. No cipher is broken: BelT is
-immune and for Kuznyechik we only reframe a known weakness.
+though both descend from field power maps.
+
+From this we derive two further results. A \emph{design criterion}: any
+$(n,n)$ S-box equal to a discrete logarithm, up to an output affine map and an
+input translation, has extended-differential uniformity $2^{n-1}-1$ (we prove
+this invariance). And a \emph{reverse-engineering signal}: scanning all fields
+for the one in which the extended differential explodes recovers $\pi$'s hidden
+field and generator from its table alone, in seconds and with zero false
+positives over $52$ real 8-bit S-boxes. No cipher is broken: BelT is immune and
+for Kuznyechik we only reframe a known weakness.
 \end{abstract}
+
+\paragraph{Keywords.} S-boxes; extended / $c$-differentials; discrete logarithm;
+modular-addition differentials; Kuznyechik; Streebog; BelT; reverse engineering;
+S-box design criteria.
 
 \section{Introduction}
 
@@ -97,11 +109,16 @@ versus \emph{exponential} form of the S-box. Writing $M=2^n-1$:
   \item (\S\ref{sec:apply}) This explains the contrast between Kuznyechik's
   $\pi$ (logarithmic, extended-differentially weak) and BelT's $H$
   (exponential, immune).
+  \item (\S\ref{sec:detector}) A field scan turns this into a cheap
+  reverse-engineering signal that recovers $\pi$'s hidden field and generator
+  from its table alone, with zero false positives over $52$ real S-boxes.
+  \item (\S\ref{sec:criterion}) A design criterion with an invariance proof:
+  avoid logarithmic S-boxes, up to output-affine and input-translation wrappers.
 \end{itemize}
 We are explicit (\S\ref{sec:prior}) about what is due to~\cite{sdm2025}: the
 extended-differential tool and the fact that $\pi$ is weak under it. Our
 additions are the modular-addition identification, the spectrum/maximum
-theorems, and the exponential counterexample.
+theorems, the exponential counterexample, the detector, and the design criterion.
 
 \section{Preliminaries}
 
@@ -128,7 +145,7 @@ engine of everything below.
 \section{A logarithmic/exponential dichotomy}\label{sec:dichotomy}
 
 \begin{table}[t]\centering
-\begin{tabular}{lccc}
+\begin{tabular}{lcc}
 \toprule
 S-box & ordinary $\delta$ ($c{=}1$) & $\max_c \delta_c$ \\
 \midrule
@@ -331,12 +348,13 @@ and it survives the wrappings a designer would plausibly add.
 
 \begin{proposition}[Invariance]\label{prop:inv}
 Let $L$ be a logarithmic S-box, $T_e(x)=x\xor e$ an input translation, and
-$A(y)=M(y)\xor d$ an output affine map with $M$ an invertible $\F_2$-linear map.
-Then $A\circ L\circ T_e$ has the same extended-differential uniformity
+$\Lambda(y)=M(y)\xor d$ an output affine map with $M$ an invertible
+$\F_2$-linear map. Then $\Lambda\circ L\circ T_e$ has the same
+extended-differential uniformity
 $\delta^\star=\max_{c\neq0,1,\,a}\nabla_c(a,b)$ as $L$ itself.
 \end{proposition}
 \begin{proof}
-Write $S=A\circ L\circ T_e$. Then
+Write $S=\Lambda\circ L\circ T_e$. Then
 $S(cx\xor a)\xor S(x)=M\big(L(T_e(cx\xor a))\xor L(T_e(x))\big)$: the output constant
 $d$ cancels in the difference and the linear $M$ factors out, so the multiset of
 output differences is the $M$-image of that of $L\circ T_e$, preserving every
@@ -384,16 +402,31 @@ counterexample; the field-scan reverse-engineering signal
 (\S\ref{sec:detector}) that recovers the hidden field and generator of the
 $\pi$-shape from its table alone; and a design criterion
 (\S\ref{sec:criterion}) with an invariance proof, ruling out logarithmic
-S-boxes up to output-affine and input-translation wrappers. A literature and in-text search of~\cite{sdm2025} found none of
-these three; we nonetheless regard a full novelty assessment as the task of
-expert review, and note that~\cite{sdm2025} is a preprint. No cipher is broken
-here: BelT is immune, and for Kuznyechik we only re-explain a known weakness.
+S-boxes up to output-affine and input-translation wrappers. A literature search
+and an in-text search of~\cite{sdm2025} found none of these; we nonetheless
+regard a full novelty assessment as the task of expert review, and note
+that~\cite{sdm2025} is a preprint. No cipher is broken here: BelT is immune, and
+for Kuznyechik we only re-explain a known weakness.
+
+\section{Conclusion}
+Under the extended differential, a discrete-logarithm S-box behaves exactly like
+modular addition by a constant: its whole spectrum is the addition-differential
+spectrum, its multiplicities are powers of two, and its uniformity maxes out at
+$2^{n-1}-1$. This one fact explains why the Streebog/Kuznyechik $\pi$
+(logarithmic) is weak while the BelT $H$ (exponential) is immune, yields a cheap
+field-scan detector that reverse-engineers $\pi$'s hidden parameters from its
+table, and gives a design criterion ruling out logarithmic S-boxes up to affine
+and translation wrappers. The weakness holds at every $n$; the detector is a
+large-$n$ phenomenon (its margin grows from $\approx 1$ at $n=4$ to $62$ at
+$n=8$). Natural next steps are an input-linear-robust detector and a closed
+$O(n)$ form for the one's-complement addition-by-constant spectrum.
 
 \section{Reproducibility}
 Every numerical claim is reproduced by the scripts in the repository
 (implementation of Kuznyechik verified against RFC~7801; bit-for-bit
-reconstruction of $\pi$ and $H$ from their cores; the sweep, the spectrum, and
-the theorems' verifications), with a test suite.
+reconstruction of $\pi$ and $H$ from their cores; the sweep, the spectrum, the
+detector over $52$ real S-boxes, and the theorems' verifications), with a test
+suite run in continuous integration.
 
 \begin{thebibliography}{9}
 \bibitem{sdm2025} P.~St\u{a}nic\u{a}, R.~Dutta, B.~Mandal.
