@@ -40,6 +40,20 @@ That is the whole story.
 
 ---
 
+## 🔍 Bonus: a reverse-engineering signal
+
+Scan every GF(2⁸) field for the one that makes the extended differential explode.
+
+For Kuznyechik `π` it pinpoints the hidden field `0x11D` and the generator `0x02`. 🎯
+
+From the lookup table alone. In ~6 seconds. No decomposition search.
+
+Catches the Streebog/Kuznyechik shape (log → linear). Not exp, not input-wrapped. ⚠️
+
+📝 [`docs/detector.md`](docs/detector.md)
+
+---
+
 ## ⚖️ Honest scope
 
 The extended-differential tool and π's weakness are from Stănică–Dutta–Mandal (arXiv:2507.02181).
