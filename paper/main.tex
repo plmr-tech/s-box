@@ -253,6 +253,16 @@ scalar. The \emph{structure} (Theorem~\ref{thm:shape}) and the \emph{maximum}
 a one-liner.
 \end{remark}
 
+\begin{remark}[ARX view]\label{rem:arx}
+$A(k)$ is the differential of addition of the constant $k$ modulo $2^n-1$
+(one's-complement, end-around carry) --- the ARX view of the log spectrum. A
+direct $O(n)$ carry formula is complicated by the one's-complement wrap (when the
+ordinary sum equals the all-ones word it folds to $0$). But by
+Lemma~\ref{lem:rot}, $A$ is constant on each cyclotomic coset $\{k,2k,4k,\dots\}$
+of $k$; for $n=8$ the $254$ values fall into $34$ cosets, so the whole spectrum is
+determined by $34$ representatives.
+\end{remark}
+
 \section{Application: Kuznyechik versus BelT}\label{sec:apply}
 
 Because $\pi$ is a logarithmic core wrapped by the TKlog linear maps, its
