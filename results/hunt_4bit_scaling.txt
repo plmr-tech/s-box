@@ -1,0 +1,14 @@
+Expanded hunt to 4-bit lightweight-cipher S-boxes (659 tables, Big Fat SBox List).
+
+n=4 result: the field-scan DETECTOR is not discriminative.
+  - pure-log controls (the weakness IS present, D = 2^3-1 = 7) give field-gap only 1-2;
+  - random 4-bit permutations reach field-gap up to 4.
+So the log signal is below the random-noise floor at n=4.
+
+Honest scope: the extended-differential WEAKNESS holds at every n (delta = 2^{n-1}-1,
+proved), but the field-discrimination DETECTOR is a large-n phenomenon: the gap
+grows with n (~1 at n=4, 62 at n=8). Hunting 4-bit corpora for hidden logs is
+therefore not meaningful with this detector.
+
+Net of the hunt (8-bit: 52 real S-boxes; 4-bit: 659): no previously-unsuspected
+logarithmic S-box found; only Streebog/Kuznyechik (same pi) are flagged at n=8.
