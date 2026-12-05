@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  tests:
+    name: Тесты (воспроизводимость и теоремы)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Установить pytest
+        run: pip install pytest
+      - name: Прогнать тесты
+        run: pytest -q tests/
+
+  paper:
+    name: Сборка препринта (PDF)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Скомпилировать paper/main.tex
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          working_directory: paper
+      - name: Выложить PDF как артефакт
+        uses: actions/upload-artifact@v4
+        with:
+          name: preprint
+          path: paper/main.pdf

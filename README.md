@@ -1,5 +1,7 @@
 # dilithium — extended differentials of logarithmic S-boxes
 
+[![CI](https://github.com/plmr-tech/s-box/actions/workflows/ci.yml/badge.svg)](https://github.com/plmr-tech/s-box/actions/workflows/ci.yml)
+
 Исследовательский проект по симметричной криптографии с собственным результатом
 и воспроизводимыми скриптами.
 
