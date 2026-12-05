@@ -14,3 +14,8 @@ Thumbs.db
 # (первоисточники нужны под рукой), но результаты-выгрузки можно не коммитить:
 results/*.tmp
 RFC7801_Kuznyechik.html
+
+# скрэтч загрузок
+*.html
+probe.txt
+*tree.txt
