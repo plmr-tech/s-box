@@ -58,6 +58,32 @@ Only the log→linear shape (π, and Streebog which shares π) lights up, with a
 margin. Independently designed S-boxes (AES, the bare inverse power map, a random
 permutation) stay flat. So the signal is specific, not just sensitive.
 
+## Statistical calibration (threshold + false-positive rate)
+
+`analysis/battery_max.py` characterises the detector rigorously. Over 400 random
+8-bit permutations the cross-field gap is: median 0, p99 = 2, **max = 3**. So a
+gap `≥ 4` is the false-positive threshold — random permutations essentially never
+reach it.
+
+| S-box | top field | D | gap | verdict (threshold gap ≥ 4) |
+|---|---|---|---|---|
+| Kuznyechik/Streebog π | 0x11D | 120 | **62** | LOG → 0x11D, g=0x02 |
+| pure log 0x11D | 0x11D | 127 | 59 | LOG |
+| pure log 0x163 | 0x163 | 127 | 57 | LOG |
+| BelT H | — | 8 | 0 | flat |
+| pure exp 0x11D | — | 10 | 0 | flat |
+| AES S-box | — | 11 | 2 | flat |
+| bare inverse x²⁵⁴ | — | 11 | 2 | flat |
+
+π's gap (62) is ~15× the threshold. No independently designed S-box in the
+battery reaches it. The detector is specific with a characterised, ~0
+false-positive rate — not just anecdotal.
+
+Honest: no previously-unsuspected log S-box turned up (expected — the
+finite-field-structured S-boxes in the open literature are π/Streebog and the
+BelT family). Finding a new one would require scanning exotic/less-standard
+S-box tables beyond the inverse-based mainstream.
+
 ## Why it matters
 Perrin reverse-engineered `pi` via its LAT and algebraic decomposition. This is a
 different, cheap, independent signal that pinpoints the same hidden field (0x11D)

@@ -1,0 +1,12 @@
+Detector statistical calibration (analysis/battery_max.py)
+Random baseline: 400 permutations, seed=1954
+  gap: min=0 median=0 p99=2 max=3  -> false-positive threshold gap>=4
+
+Battery (gap >= 4 => LOG):
+  Kuznyechik/Streebog pi   field 0x11D  D=120  c=0x02  gap=62  LOG
+  pure log 0x11D           field 0x11D  D=127  c=0x02  gap=59  LOG
+  pure log 0x163           field 0x163  D=127  c=0x02  gap=57  LOG
+  BelT H                   D=8   gap=0   flat
+  pure exp 0x11D           D=10  gap=0   flat
+  AES S-box                D=11  gap=2   flat
+  bare inverse x^254 0x11B D=11  gap=2   flat
