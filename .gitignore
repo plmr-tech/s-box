@@ -19,3 +19,9 @@ RFC7801_Kuznyechik.html
 *.html
 probe.txt
 *tree.txt
+
+# чужие материалы не перезаливаем (копирайт) — см. SOURCES.md
+*.pdf
+papers/
+refs/
+RFC7801_Kuznyechik.txt
