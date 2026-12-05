@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# OS
+Thumbs.db
+.DS_Store
+
+# большие бинарники держим отдельно; PDF оставляем в репозитории намеренно
+# (первоисточники нужны под рукой), но результаты-выгрузки можно не коммитить:
+results/*.tmp
+RFC7801_Kuznyechik.html
