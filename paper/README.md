@@ -1,13 +1,16 @@
-# Препринт
+# Preprint
 
-`main.tex` — короткая заметка о том, что extended-differential логарифмического
-S-box есть дифференциал модульного сложения, с контрастом Кузнечик (log) vs
-BelT (exp).
+`main.tex` — a short note showing that the extended differential of a
+logarithmic S-box is the differential of modular addition, with the contrast
+between Kuznyechik (log) and BelT (exp).
 
-## Сборка
-LaTeX в этом окружении не установлен. Собрать можно любым способом:
-- Overleaf: загрузить `main.tex`;
-- локально: `pdflatex main.tex` (дважды, для ссылок);
+## Building
+LaTeX is not installed in the development environment; CI builds the PDF on
+every push (see `.github/workflows/ci.yml`, artifact `preprint`). To build
+locally, any of:
+- Overleaf: upload `main.tex`;
+- `pdflatex main.tex` (twice, for references);
 - `tectonic main.tex`.
 
-Зависимости — стандартные пакеты (amsmath, amssymb, amsthm, hyperref, booktabs).
+Dependencies are standard packages (amsmath, amssymb, amsthm, hyperref,
+booktabs).

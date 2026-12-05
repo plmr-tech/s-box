@@ -1,74 +1,56 @@
-# План проекта dilithium
+# Project plan
 
-Принцип: идём по этапам строго; если упираемся или находим лучшую дорогу —
-план меняем осознанно и фиксируем изменение в `PROGRESS.md`. Честность важнее
-красивого отчёта: тупик называем тупиком.
+Principle: proceed stage by stage; when we hit a wall or find a better route,
+change the plan deliberately and record the change in `PROGRESS.md`. Honesty
+over a nice-looking report: a dead end is called a dead end.
 
-Реалистичная рамка ожиданий: этапы 1–2 почти наверняка достижимы и полезны сами
-по себе (навык + воспроизведённый результат). Этап 3 — исследовательский: там
-большинство попыток не дают нового, и это нормально. «Слава» — возможный
-побочный продукт настоящего результата, а не цель, под которую подгоняется работа.
-
----
-
-## Этап 1. Корректная реализация «Кузнечика» ✅ (в работе)
-
-Цель: получить эталонную, читаемую реализацию, проходящую все контрольные
-примеры RFC 7801 / ГОСТ Р 34.12-2015.
-
-- [x] Вытащить из RFC 7801 таблицу π, обратную π⁻¹, коэффициенты L, контрольные примеры.
-- [ ] `gf.py` — умножение в поле GF(2)[x]/(x⁸+x⁷+x⁶+x+1) (модуль 0x1C3).
-- [ ] `sbox.py` — π и π⁻¹.
-- [ ] `kuznyechik.py` — преобразования X, S, L (через R¹⁶), развёртка ключа, E/D.
-- [ ] `tests/` — сверка S, R, L, развёртки ключа, полного зашифрования и расшифрования.
-- [ ] Все тесты зелёные.
-
-Критерий готовности: `b = E(a) = 7f679d90bebc24305a468d42b9d4edcd` для
-`a = 1122334455667700ffeeddccbbaa9988` и ключа из §5.4 RFC — совпадает байт в байт.
-
-## Этап 2. Воспроизведение анализа S-box ✅ ЗАКРЫТ
-
-Цель: своими руками показать то, что нашли Бирюков–Перрен–Удовенко (2016) и
-Перрен (2019): S-box π не случаен и имеет аккуратную алгебраическую структуру.
-
-- [x] Базовые криптосвойства π (DDT max=8, линейность=56, степень 7, 0 неподв.
-      точек) и сравнение со случайными: 0 из 300 случайных так хороши.
-- [x] Воспроизвести разложение π: TKlog-описание (Перрен, 2019) построено на
-      чистом Python и совпадает с табличным π **бит в бит** (tests/test_tklog.py).
-- [x] Записка `docs/sbox_findings.md` с числами и находкой про разные поля.
-
-Критерий готовности выполнен: программа строит π из структуры, совпадение
-256/256; аномальность показателей подтверждена численно.
-
-НАХОДКА для этапа 3: структура π в поле 0x11D, шифр — в поле 0x1C3 (разные).
-
-## Этап 3. Поиск собственного узкого результата (исследование)
-
-Выбрать ОДИН узкий открытый вопрос. Кандидаты (уточним после этапа 2):
-
-- расширить дифференциальный анализ из статьи 2025 (`papers/ExtendedDifferential_2025.pdf`):
-  проверить их наблюдения независимо, поискать продолжение;
-- оценить, даёт ли структура π зацепку против 8 раундов (сейчас в литературе — 7);
-- side-channel свойства конкретных реализаций S (не самого шифра);
-- поиск похожей скрытой структуры в других ГОСТ-примитивах (Streebog делит тот же π).
-
-Для каждого кандидата: сформулировать проверяемую гипотезу → быстрый численный
-эксперимент → если пусто, честно закрыть и идти к следующему.
-
-Критерий «успеха этапа»: либо воспроизводимое наблюдение, достойное препринта на
-IACR eprint, либо аргументированный отрицательный результат (тоже ценно).
-
-## Этап 4. Оформление (только если этап 3 дал содержание)
-
-- препринт (LaTeX), выкладка на eprint.iacr.org, при зрелости — подача на FSE/ToSC.
+Realistic framing: stages 1–2 are almost certainly reachable and useful on their
+own (skill + a reproduced result). Stage 3 is research: most attempts there yield
+nothing new, and that is normal. "Fame" is a possible by-product of a genuine
+result, not a goal to bend the work toward.
 
 ---
 
-## Решения и допущения
+## Stage 1. A correct Kuznyechik implementation — DONE
 
-- Язык: Python 3 (читаемость важнее скорости; критичное при нужде ускорим).
-- Эталон корректности — RFC 7801 (информативное изложение ГОСТ Р 34.12-2015).
-- Поле «Кузнечика»: GF(2⁸) по модулю x⁸+x⁷+x⁶+x+1 = 0x1C3.
-- В формуле L в тексте RFC опечатка (`32*delta(a_15)` вместо `a_14`); используем
-  общепринятые коэффициенты [148,32,133,16,194,192,1,251,1,192,194,16,133,32,148,1]
-  и проверяем их по контрольным примерам R и L.
+- [x] Pull π, π⁻¹, the L coefficients, and the test vectors from RFC 7801.
+- [x] `gf.py`, `sbox.py`, `kuznyechik.py` (X, S, L via R¹⁶, key schedule, E/D).
+- [x] `tests/test_rfc7801.py`: every RFC 7801 vector passes byte for byte.
+
+## Stage 2. Reproducing the S-box analysis — DONE
+
+- [x] Basic properties of π (DDT max 8, linearity 56, degree 7) and comparison
+      with random permutations: none of 300 randoms are as good.
+- [x] TKlog reconstruction (Perrin 2019): π rebuilt from the construction,
+      matches the official table bit for bit (`tests/test_tklog.py`).
+- [x] Note with numbers and the "different fields" observation (`docs/sbox_findings.md`).
+
+## Stage 3. Research — an own result
+
+Several passes:
+- Path A (why δ₂ = 64): rediscovered the "disagreement rank" — this is the
+  theorem of the 2025 paper, not novelty.
+- BCT of π: an honest negative result.
+- New target BelT (STB 34.101.31): H reconstructed from the exponential.
+- **Finding** (`docs/log_vs_exp_finding.md`): the extended differential splits
+  logarithmic S-boxes (δ_c ≈ 127 at c = g) from exponential ones (≈ 10) at equal
+  ordinary DDT = 8. Explains π (log) weak vs BelT H (exp) immune.
+- Closed form of the maximum and the spectrum shape, proved by symmetries
+  (`docs/closed_form_A.md`).
+- Novelty check against the literature and the 2025 paper (`docs/novelty_check.md`).
+
+## Stage 4. Write-up and publication — IN PROGRESS
+
+- [x] LaTeX preprint (`paper/main.tex`), with an honest split of contributions.
+- [x] Public repository + CI (tests + PDF build).
+- [ ] Post the PDF to arXiv / IACR ePrint for community feedback (needs the
+      author's accounts).
+
+---
+
+## Decisions and assumptions
+
+- Language: Python 3 (readability over speed).
+- Correctness reference: RFC 7801 (informative rendering of GOST R 34.12-2015).
+- Kuznyechik field: GF(2⁸) mod x⁸+x⁷+x⁶+x+1 = 0x1C3.
+- π hidden field (TKlog): 0x11D. BelT H hidden field (exponential): 0x163.

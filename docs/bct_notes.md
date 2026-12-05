@@ -1,40 +1,39 @@
-# Этап 3C: BCT S-box π — честный отрицательный результат
+# Stage 3C: BCT of π — an honest negative result
 
-Скрипты: `analysis/bct.py`, `analysis/bct_structure.py`.
-Данные: `results/bct_summary.txt`, `results/bct_structure.txt`.
+Scripts: `analysis/bct.py`, `analysis/bct_structure.py`.
+Data: `results/bct_summary.txt`, `results/bct_structure.txt`.
 
-## Вопрос
-Отпечатывается ли «несоответствие полей» (0x1C3 vs 0x11D), которое чётко
-управляет ДИФФЕРЕНЦИАЛАМИ π, в таблице бумеранг-связности (BCT)?
+## Question
+Does the "field mismatch" (0x1C3 vs 0x11D) that governs the DIFFERENTIALS of π
+also imprint on the Boomerang Connectivity Table (BCT)?
 
-## Что посчитали
-- **Бумеранг-равномерность π = 16** (ровно 2× дифференциальной равномерности 8).
-  Максимум достигается в 9 ячейках (a,b).
-- Распределение BCT гладкое: значения 0,2,4,…,16 с быстрым спадом хвоста.
+## What we computed
+- **Boomerang uniformity of π = 16** (exactly 2× the differential uniformity 8).
+  The maximum is reached in 9 cells (a,b).
+- The BCT distribution is smooth: values 0, 2, 4, …, 16 with a fast-decaying tail.
 
-## Проверенные гипотезы — все мимо
-Для 9 максимальных ячеек (a,b):
-- **ни один** простой инвариант не постоянен: ни logC(b)−logC(a), ни
-  logH(b)−logH(a), ни a⊕b, ни logC(a)+logC(b), ни a·b (все дают 9 разных
-  значений);
-- множества решений x **не** являются аффинными подпространствами над F2
-  (в дифф. случае были);
-- BCT **несимметрична**: у транспонированных ячеек (b,a) значения 0–4;
-- a из максимальных ячеек имеют DDT-максимум по строке = 6 (8 из 9), т.е. это
-  НЕ дифференциально-худшие направления.
+## Hypotheses tested — all missed
+For the 9 maximal cells (a,b):
+- no simple invariant is constant: not logC(b)−logC(a), not logH(b)−logH(a), not
+  a⊕b, not logC(a)+logC(b), not a·b (all give 9 distinct values);
+- the solution sets x are **not** affine subspaces over F₂ (in the differential
+  case they were);
+- the BCT is **not symmetric**: the transposed cells (b,a) have values 0–4;
+- the a of the maximal cells have DDT row-max 6 (8 of 9), i.e. these are NOT the
+  differentially-worst directions.
 
-## Вывод (честный, отрицательный)
-Скрытая структура поля, которая так прозрачно управляет дифференциальным
-поведением π (и которую эксплуатирует статья 2025), **не проявляется** в
-бумеранг-таблице под естественными полевыми инвариантами. Бумеранг-равномерность
-16 сама по себе, вероятно, уже известна и не связана очевидным образом с TKlog.
+## Conclusion (honest, negative)
+The hidden field structure that so transparently governs π's differential
+behaviour (and which the 2025 paper exploits) does **not** show up in the
+boomerang table under natural field-based invariants. The boomerang uniformity 16
+is itself probably already known and is not obviously tied to TKlog.
 
-Это легитимный отрицательный результат (структура differential-специфична), но
-не «находка»: нового положительного утверждения здесь нет.
+This is a legitimate negative result (the structure is differential-specific), but
+not a "finding": there is no new positive statement here.
 
-## Что это говорит о стратегии
-Два захода этапа 3 (extended-differential и BCT) показали закономерность:
-по «Кузнечику» мы либо переоткрываем известные теоремы, либо упираемся в нули.
-Шифр изучен плотно. Чтобы найти НОВОЕ, нужен либо новый приём/вопрос, которого
-к нему ещё не применяли, либо менее исследованная мишень — случайное зондирование
-сходится к «известно или ноль».
+## What it says about strategy
+Two Stage-3 passes (extended differential and BCT) show a pattern: on Kuznyechik
+we either rediscover known theorems or hit zeros. The cipher is densely studied.
+To find something NEW one needs either a new technique/question not yet applied to
+it, or a less-studied target — random probing converges to "known or zero". (This
+is what sent us to BelT, where the log-vs-exp finding appeared.)

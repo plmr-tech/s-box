@@ -1,127 +1,118 @@
-# Находка: extended-differential бьёт логарифмические S-box, а не экспоненциальные
+# Finding: the extended differential hits logarithmic S-boxes, not exponential ones
 
-Это первое наблюдение в проекте, которое похоже на НАШЕ (с поправкой на «вероятно,
-известно кусками» — см. «Честная оценка»). Всё проверяемо скриптами в analysis/.
+This is the first observation in the project that looks like ours (with the
+caveat "probably known in pieces" — see "Honest novelty"). Everything is
+reproducible by the scripts in `analysis/`.
 
-## Что сравнивали
+## What was compared
 
-Extended-differential (Станика и др., 2025): δ_c = max_{a,b} #{x: S(c·x⊕a)⊕S(x)=b},
-умножение c·x в GF(2^8). Для c=1 это обычная дифференциальная равномерность.
+Extended differential (Stănică et al., 2025): δ_c = max_{a,b} #{x: S(c·x⊕a)⊕S(x)=b},
+with c·x in GF(2⁸). For c = 1 this is the ordinary differential uniformity.
 
-Два семейства S-box, построенных на степенях в конечном поле:
-- **EXP**: E(x) = g^x (экспонента). Так устроен H шифра **BelT** (H = линейная ∘ exp).
-- **LOG**: L(x) = log_g(x) (логарифм). Так устроена π **«Кузнечика»/Streebog**
-  (TKlog использует дискретный логарифм входа).
+Two families of S-boxes built from finite-field powers:
+- **EXP**: E(x) = g^x (exponential). This is the shape of the BelT H (H = linear ∘ exp).
+- **LOG**: L(x) = log_g(x) (logarithm). This is the shape of the Kuznyechik/Streebog
+  π (TKlog uses the discrete logarithm of the input).
 
-## Результат (контролируемый, три поля: 0x11D, 0x163, 0x11B)
+## Result (controlled, three fields: 0x11D, 0x163, 0x11B)
 
-| S-box | обычная DDT (c=1) | max_c δ_c |
+| S-box | ordinary DDT (c=1) | max_c δ_c |
 |---|---|---|
 | EXP  E(x)=g^x        | 8 | **9–11** |
-| LOG  L(x)=log_g(x)   | 8 | **127** (всегда при c=g) |
+| LOG  L(x)=log_g(x)   | 8 | **127** (always at c = g) |
 
-Ключевое: **обычная дифференциальная равномерность у обоих одинакова (8)** — то
-есть классический дифференциальный анализ разницы НЕ видит. А extended-differential
-разносит их на порядок: логарифмические S-box имеют δ_c ≈ N/2, экспоненциальные —
-около базовой линии.
+Key point: **both have the same ordinary differential uniformity (8)** — ordinary
+differential cryptanalysis cannot see the difference. Yet the extended
+differential separates them by an order of magnitude: logarithmic S-boxes have
+δ_c ≈ N/2, exponential ones stay near the baseline.
 
-Это согласуется с реальными S-box (скрипт crossfield_matrix.py):
-- π «Кузнечика» в своём поле 0x11D: max δ_c = **120** (почти как чистый log 127);
-- H BelT в своём поле 0x163: max δ_c = **9** (как чистый exp).
+This matches the real S-boxes (`analysis/crossfield_matrix.py`):
+- π in its field 0x11D: max δ_c = **120** (close to the pure log 127);
+- BelT H in its field 0x163: max δ_c = **9** (like the pure exp).
 
-Линейные обёртки (TKlog у π, γ у H) слегка сдвигают числа от чистых 127/10, но
-природа (log vs exp) определяет порядок величины.
+Linear wrappings (TKlog around π, γ around H) shift the numbers slightly from the
+pure 127/10, but the nature (log vs exp) fixes the order of magnitude.
 
-## Почему именно c = g
+## Why exactly c = g
 
-Для L(x)=log_g(x) и c=g выполнено (проверено для всех x≠0):
-    L(g·x) = L(x) + 1  (mod 255).
-То есть умножение входа на базу g сдвигает выход лога на константу — это и есть
-резонанс множительного дифференциала со структурой логарифма. У экспоненты вход
-играет роль ЦЕЛОГО показателя, и field-умножение c·x такого сдвига не даёт.
+For L(x)=log_g(x) and c=g we have (checked for all x≠0): L(g·x) = L(x) + 1 (mod M).
+Multiplying the input by the base g shifts the log output by a constant — that is
+the resonance of the multiplicative differential with the logarithm structure.
+For the exponential the input plays the role of an integer exponent, and field
+multiplication c·x gives no such shift.
 
-## Смысл
+## Deeper: the whole log spectrum is a modular-addition differential
 
-- Extended-differential — это, по сути, **тест на логарифмичность** S-box. Он
-  слеп к экспоненциальным конструкциям и громко срабатывает на логарифмических.
-- Это переформулирует результат статьи 2025 про «Кузнечик»: уязвимость π к
-  extended-differential — следствие именно **логарифмической** природы TKlog, а
-  не просто «экспоненциальной структуры» или конкретного поля шифра.
-- **BelT как контрпример:** будучи тоже построенным на степенях поля, но в
-  ЭКСПОНЕНЦИАЛЬНОЙ форме, его H к этому классу дифференциалов устойчив (δ_c ≤ 10).
-  Два независимо спроектированных национальных S-box дают чистый контраст.
-
-## Честная оценка новизны
-
-- Что δ_c у чистого лога ≈ N/2 при c=g — элементарно выводимо и, возможно, в
-  c-дифференциальной литературе где-то отмечено (инверсия/лог — классические
-  объекты c-дифференциалов). Не претендуем на открытие самого факта.
-- Что похоже на НАШ вклад: **сравнительная рамка log-vs-exp как объяснение,
-  почему π уязвима, а H BelT — нет**, с контролируемым экспериментом на двух
-  реальных стандартах и изоляцией механизма (одинаковая обычная DDT=8, различие
-  только в extended-differential). Это тянет на короткую заметку.
-- Это НЕ взлом какого-либо шифра. BelT устойчив; по «Кузнечику» мы лишь объясняем
-  уже известную уязвимость чётче.
-
-## Теорема (доказано) — почему именно 127 = 2⁷−1
-
-Общность sweep (`analysis/robustness_sweep.py`): в 16 разных полях GF(2⁸) чистый
-log даёт max δ_c = **ровно 127**, всегда при c=g; чистый exp — 9–11. Линейная
-обёртка выхода дихотомию сохраняет. Точность 127 = 2⁷−1 не случайна.
-
-**Предложение.** Пусть L — логарифмический S-box на GF(2ⁿ) по образующему g:
-L(0)=0 и L(x)=log_g(x) ∈ {0,…,2ⁿ−2} при x≠0. Тогда для множителя c=g и входной
-разности a=0 extended-differential
-    ∇_g(0, 1) = 2^{n−1} − 1,
-а значит δ_g(L) ≥ 2^{n−1} − 1 (для n=8 это 127).
-
-**Доказательство.** Для x≠0 имеем g·x≠0 и L(g·x) = (L(x)+1) mod (2ⁿ−1), так как
-умножение на образующий сдвигает логарифм на 1. Когда x пробегает GF(2ⁿ)*,
-значение t=L(x) пробегает все {0,…,2ⁿ−2} ровно по разу. Поэтому
-    ∇_g(0,b) = #{ t ∈ {0,…,2ⁿ−2} : ((t+1) mod (2ⁿ−1)) ⊕ t = b }  (+ член x=0 при b=0).
-Для чётного t из диапазона 0 ≤ t ≤ 2ⁿ−3 перенос не выходит за младший бит:
-(t+1) ⊕ t = 1. Таких чётных t ровно (2ⁿ−2)/2 = 2^{n−1}−1 (значение t=2ⁿ−2 чётно,
-но это точка заворота: (2ⁿ−2)+1 ≡ 0, и (0)⊕(2ⁿ−2)=2ⁿ−2≠1). Значит ∇_g(0,1) =
-2^{n−1}−1. ∎
-
-Эмпирически это и есть максимум (δ_g(L)=127 при n=8). Экспонента иммунна, потому
-что E(g·x)=g^{(g·x)} с ПОЛЕВЫМ произведением в показателе — аддитивного сдвига,
-как у лога, не возникает, и накопления в одно значение b нет.
-
-**Реальная π подтверждает механизм:** в поле 0x11D её максимум δ_c=120 достигается
-ровно при (c=g=0x02, a=0), b=0x12. Это та же точка (c=g, a=0), что у чистого лога;
-линейный слой TKlog лишь сдвигает b (1→0x12) и чуть снижает 127→120. То есть
-уязвимость π к extended-differential — это и есть лог-резонанс.
-
-## Глубже: весь спектр лога = дифференциал модульного сложения
-
-Для c=g^k выполнено L(g^k·x) = L(x)+k (mod M), M=2ⁿ−1. Срез a=0 даёт
+For c = g^k we have L(g^k·x) = L(x) + k (mod M), M = 2ⁿ − 1. The a = 0 slice gives
     ∇_{g^k}(0,b) = #{ t ∈ Z/M : ((t+k) mod M) ⊕ t = b }.
-Обозначим A(k) = max_b этого числа.
+Write A(k) = max_b of this count.
 
-**Теорема (проверено для всех k, n=8).** δ_{g^k}(L) = A(k) для всех k=1..254.
-То есть ПОЛНЫЙ extended-differential спектр логарифмического S-box тождественно
-равен спектру функции (t+k)⊕t — **дифференциалу циклического модульного
-сложения** по модулю 2ⁿ−1.
+**Theorem (verified for all k, n = 8).** δ_{g^k}(L) = A(k) for all k = 1..254.
+So the full extended-differential spectrum of a logarithmic S-box equals the
+spectrum of (t+k)⊕t — the **differential of cyclic modular addition** modulo
+2ⁿ − 1.
 
-Следствие (структура значений). Все δ_c лога принадлежат {2ʲ, 2ʲ−1}: в поле GF(2⁸)
-наблюдаются ровно 15, 16, 31, 32, 63, 64, 127. Это классическая форма
-дифференциальной вероятности сложения (Lipmaa–Moriai): вероятности всегда степени
-двойки. Логарифмический S-box НАСЛЕДУЕТ дифференциальную слабость сложения.
+Corollary (value shape). Every δ_c of the log lies in {2ʲ, 2ʲ − 1}: in GF(2⁸) the
+values observed are exactly 15, 16, 31, 32, 63, 64, 127. This is the classic
+shape of addition differential probabilities (Lipmaa–Moriai): they are always
+powers of two. A logarithmic S-box inherits the differential weakness of addition.
 
-Это и есть глубинная причина дихотомии:
-- **log** линеаризует умножение входа в сложение показателей ⇒ его
-  extended-differential — это дифференциал сложения (сильные смещения, степени 2);
-- **exp** держит вход целым показателем ⇒ такой редукции нет ⇒ спектр плоский.
+This is the deep cause of the dichotomy:
+- **log** linearises input multiplication into addition of exponents ⇒ its
+  extended differential is the addition differential (strong biases, powers of 2);
+- **exp** keeps the input as an integer exponent ⇒ no such reduction ⇒ a flat
+  spectrum.
 
-Содержательный мост: extended-differential GOST-овского лог-S-box (π Кузнечика/
-Streebog) сводится к теории дифференциалов ARX-сложения. Кирпичи классические
-(лог↔сложение, Lipmaa–Moriai), но связка именно в этом контексте — наша.
-Скрипт: `analysis/log_spectrum_theory.py`, данные: `results/log_spectrum.csv`.
+The bridge: the extended differential of a GOST-style log S-box (Kuznyechik/
+Streebog π) reduces to the theory of ARX addition differentials. The building
+blocks are classical (log↔addition, Lipmaa–Moriai), but the link in this context
+is ours. Scripts: `analysis/log_spectrum_theory.py`, data: `results/log_spectrum.csv`.
 
-## Воспроведение
+## Theorem (proved): why exactly 127 = 2⁷ − 1
+
+Generality sweep (`analysis/robustness_sweep.py`): across 16 fields GF(2⁸) the
+pure log gives max δ_c = **exactly 127**, always at c = g; the pure exp gives
+9–11. Output linear wrapping preserves the dichotomy. The exact 127 = 2⁷ − 1 is
+not an accident.
+
+**Proposition.** Let L be the logarithmic S-box on GF(2ⁿ) for a generator g:
+L(0)=0, L(x)=log_g(x) ∈ {0,…,2ⁿ−2} for x≠0. Then for multiplier c=g and input
+difference a=0,
+    ∇_g(0, 1) = 2ⁿ⁻¹ − 1,
+so δ_g(L) ≥ 2ⁿ⁻¹ − 1 (for n=8 this is 127).
+
+**Proof.** For x≠0, g·x≠0 and L(g·x) = (L(x)+1) mod (2ⁿ−1), since multiplying by
+the generator shifts the logarithm by 1. As x runs over GF(2ⁿ)*, t=L(x) runs over
+all {0,…,2ⁿ−2} exactly once. Hence
+    ∇_g(0,b) = #{ t ∈ {0,…,2ⁿ−2} : ((t+1) mod (2ⁿ−1)) ⊕ t = b }  (+ the x=0 term at b=0).
+For even t in 0 ≤ t ≤ 2ⁿ−3 the carry does not leave the low bit: (t+1)⊕t = 1.
+There are (2ⁿ−2)/2 = 2ⁿ⁻¹ − 1 such t (the value t=2ⁿ−2 is even but is the wrap
+point: (2ⁿ−2)+1 ≡ 0, and 0 ⊕ (2ⁿ−2) = 2ⁿ−2 ≠ 1). So ∇_g(0,1) = 2ⁿ⁻¹ − 1. ∎
+
+Empirically this is the maximum (δ_g(L)=127 for n=8). The exponential is immune
+because E(g·x) = g^{(g·x)} has a *field product* in the exponent — no additive
+shift as for the log, so no accumulation at a single b.
+
+**The real π confirms the mechanism:** in field 0x11D its maximum δ_c = 120 is
+attained exactly at (c = g = 0x02, a = 0), b = 0x12. Same point (c = g, a = 0) as
+the pure log; the TKlog linear layer only shifts b (1 → 0x12) and lowers 127 to
+120. So π's extended-differential weakness is this logarithm resonance.
+
+## Honest novelty
+
+- That δ_c of a pure log is ≈ N/2 at c = g is elementary and may be noted
+  somewhere in the c-differential literature (inverse/log are classical objects).
+  We do not claim the bare fact as a discovery.
+- What looks like ours: the comparative **log-vs-exp** framing as the explanation
+  of why π is weak and BelT H is not, with a controlled experiment on two real
+  standards and the mechanism isolated (equal ordinary DDT = 8, difference only in
+  the extended differential). This is short-note material.
+- This is **not** a break of any cipher. BelT is immune; for Kuznyechik we only
+  explain a known weakness more sharply.
+
+## Reproduce
 ```
-python -I analysis/log_vs_exp.py        # чистые log/exp в трёх полях
-python -I analysis/crossfield_matrix.py # реальные π и H в разных полях
-python -I analysis/belt_exp_reproduce.py# H BelT = exp бит в бит
+python -I analysis/log_vs_exp.py        # pure log/exp in three fields
+python -I analysis/crossfield_matrix.py # real π and H across fields
+python -I analysis/belt_exp_reproduce.py# BelT H = exp, bit for bit
 ```

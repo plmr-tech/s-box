@@ -1,71 +1,57 @@
-# Анализ S-box π: что посчитали (этап 2, часть 1)
+# S-box π analysis: what was computed (Stage 2)
 
-Скрипт: `analysis/sbox_structure.py`. Выгрузка чисел: `results/sbox_metrics.txt`.
-Все значения получены нашей реализацией π из `src/dilithium/sbox.py`.
+Script: `analysis/sbox_structure.py`. Numeric dump: `results/sbox_metrics.txt`.
+All values come from our π in `src/dilithium/sbox.py`.
 
-## Посчитанные показатели π
+## Computed properties of π
 
-| Показатель | π «Кузнечика» | AES (эталон) | Случайная 8→8 (300 шт.) |
+| Metric | π (Kuznyechik) | AES (reference) | Random 8→8 (300) |
 |---|---|---|---|
-| Дифф. равномерность (DDT max) | **8** | 4 | min 10, среднее 11.3, max 16 |
-| Линейность (Walsh max) | **56** | 32 | min 64, среднее 71.1, max 96 |
-| Алгебраическая степень | 7 | 7 | 7 |
-| Неподвижные точки | 0 | — | — |
-| Инволюция | нет | нет | — |
+| Differential uniformity (DDT max) | **8** | 4 | min 10, mean 11.3, max 16 |
+| Linearity (Walsh max) | **56** | 32 | min 64, mean 71.1, max 96 |
+| Algebraic degree | 7 | 7 | 7 |
+| Fixed points | 0 | — | — |
+| Involution | no | no | — |
 
-(Линейность 56 ⇔ нелинейность 100; это совпадает с известным в литературе
-значением для «Кузнечика» — хорошая косвенная проверка корректности наших
-вычислений. У AES нелинейность 112.)
+(Linearity 56 ⇔ nonlinearity 100, which matches the value known in the literature
+for Kuznyechik — a good indirect check of our computation. AES nonlinearity 112.)
 
-## Что из этого следует — честно
+## What follows — honestly
 
-**Главное наблюдение: π слишком хороша, чтобы быть случайной.**
+**Main observation: π is too good to be random.**
 
-Разработчики (ТК 26) заявляли, что π получена псевдослучайным процессом. Но:
+The designers (TC 26) claimed π came from a pseudo-random process. But:
+- none of 300 random permutations reach differential uniformity ≤ 8 (all ≥ 10)
+  or linearity ≤ 56 (all ≥ 64);
+- π beats the best random result on both at once.
 
-- Ни одна из 300 случайных перестановок не достигла дифференциальной
-  равномерности ≤ 8 (у всех ≥ 10) и линейности ≤ 56 (у всех ≥ 64).
-- π «Кузнечика» одновременно бьёт лучший случайный результат и по разностям,
-  и по линейности.
+To stumble on such a permutation by random search you would have to examine
+astronomically many candidates. This is direct numeric evidence that π is
+**deliberately constructed**, not "random". This reproduces the *motivation* of
+the Biryukov–Perrin–Udovenko work: the pseudo-randomness claim is statistically
+untenable, so π has hidden structure worth looking for.
 
-Чтобы случайным перебором наткнуться на перестановку с такими свойствами,
-нужно просмотреть астрономически много кандидатов. Это прямое численное
-указание: π **целенаправленно сконструирована**, а не «случайна». Что именно
-за конструкция — отдельный вопрос (ниже).
+This is **not** proof of a backdoor. It reproduces the motive, not an exploit.
 
-Это **не** доказательство закладки. Это воспроизведение *мотива* работ
-Бирюкова–Перрена–Удовенко: заявление о псевдослучайности статистически
-несостоятельно, значит, за π стоит скрытая структура, и её стоит искать.
+## Reproducing the structure (TKlog) — DONE
 
-## Воспроизведение структуры (TKlog) — СДЕЛАНО ✅
+`analysis/tklog_reproduce.py` builds π from Perrin's TKlog construction (Appendix E
+of the 2019 paper, SAGE rewritten in pure Python). `tests/test_tklog.py` confirms
+it matches the official π **bit for bit (256/256)**.
 
-Скрипт `analysis/tklog_reproduce.py` строит π по конструкции TKlog из
-приложения E статьи Перрена (2019), переписанной с SAGE на чистый Python.
-Тест `tests/test_tklog.py` подтверждает: **конструкция совпадает с официальной
-таблицей π бит в бит (256/256)**.
+The whole of π is given by a handful of parameters: the field GF(2⁸)/0x11D with
+generator α=0x02; 15 numbers s; 4 vectors λ and a constant 0xFC; and a rule built
+on the discrete logarithm. So 256 "random-looking" bytes come from ~20 constants
+plus a discrete log — a short exact description that a genuinely random
+permutation cannot have.
 
-Вся π задаётся горсткой параметров:
-- поле `GF(2^8)` с модулем `0x11D` и образующим `α = 0x02`;
-- 15 чисел `s = [0,12,9,8,7,4,14,6,5,10,2,11,1,3,13]`;
-- 4 вектора `λ = [0x12,0x26,0x24,0x30]` и константа `0xFC`;
-- правило: разложить дискретный логарифм `log_α(x)` как `l = 17·j + i` и
-  собрать выход линейной функцией κ от `16−i`/`16−j` плюс степень `α^17`.
+### The interesting hook — a field mismatch
+π's structure lives in GF(2⁸)/0x11D, while the cipher itself (its linear layer L)
+works in GF(2⁸)/0x1C3. The fields differ. The 2025 paper
+(`papers/ExtendedDifferential_2025.pdf`) builds on this mismatch — the lead for
+Stage 3.
 
-То есть 256 «якобы случайных» байт получаются из ~20 констант и дискретного
-логарифма. **У честно случайной перестановки такого короткого точного описания
-не существует** — это и есть доказательство, что π сконструирована намеренно.
-
-### Самое интересное для дальнейшего — несоответствие полей
-
-Структура π живёт в поле `GF(2^8)/0x11D` (`X^8+X^4+X^3+X^2+1`), а сам шифр
-«Кузнечик» (линейный слой L) работает в поле `GF(2^8)/0x1C3`
-(`X^8+X^7+X^6+X+1`). Поля **разные**. На это несоответствие опирается работа
-2025 г. (`papers/ExtendedDifferential_2025.pdf`) — вот перспективная зацепка
-для этапа 3.
-
-## Единственная тонкость в воспроизведении
-
-При `x=1` дискретный логарифм единицы мы берём равным 255, а не 0 (ведь
-`α^255 = α^0 = 1`). Без этого ровно одно значение, `π(1)`, расходится. Это не
-подгонка: SAGE-функция `._log_repr()` у Перрена ведёт себя так же; остальные
-255 значений совпали сразу.
+## One subtlety in the reconstruction
+At x = 1 we take the discrete log of unity as 255, not 0 (since α²⁵⁵ = α⁰ = 1).
+Without this exactly one value, π(1), disagrees. This is not fudging: Perrin's
+SAGE `_log_repr()` behaves the same; the other 255 values matched immediately.

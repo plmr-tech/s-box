@@ -1,39 +1,41 @@
-# Проверка новизны (2026-12-05)
+# Novelty check (2026-12-05)
 
-Проверяли три наших утверждения на наличие в литературе: веб-поиск + прямой
-анализ текста ближайшего соседа (arXiv:2507.02181, статья 2025, PDF в papers/).
+We checked three of our claims against the literature: web search + a direct read
+of the nearest neighbour (arXiv:2507.02181, the 2025 paper).
 
-## Наши утверждения
-1. **Мост:** extended-differential логарифмического S-box ≡ дифференциал
-   циклического модульного сложения (δ_{g^k}(log) = A(k), значения 2ʲ/2ʲ−1).
-2. **Полный спектр** extended-differential лог-конструкции (а не 3 точки).
-3. **BelT:** его H экспоненциальный ⇒ extended-diff иммунитет; дихотомия
-   log↔exp объясняет контраст π (уязвим) vs H (устойчив) на двух стандартах.
+## Our claims
+1. **Bridge:** the extended differential of a logarithmic S-box ≡ the differential
+   of cyclic modular addition (δ_{g^k}(log) = A(k), values 2ʲ/2ʲ−1).
+2. **Full spectrum** of the extended differential of the log construction (not
+   just 3 points).
+3. **BelT:** its H is exponential ⇒ extended-differential immune; the log↔exp
+   dichotomy explains π (weak) vs H (immune) on two standards.
 
-## Что показал поиск
-- Веб-поиск (несколько запросов, extended-режим): работы по c-дифференциалам
-  посвящены СТЕПЕННЫМ функциям; логарифмические/«псевдоэкспоненциальные»
-  перестановки в контексте c-дифференциала не разобраны. Связки log↔сложение
-  не найдено. Значений c-дифференциала BelT и его «иммунитета» нет нигде.
-- Прямой grep по тексту статьи 2025 (ближайший сосед):
+## What the search showed
+- Web search (several queries, extended mode): c-differential work targets POWER
+  functions; logarithmic / "pseudo-exponential" permutations are not treated in
+  the c-differential context. No log↔addition bridge found. No value of BelT's
+  c-differential uniformity or any "immunity" statement anywhere.
+- Direct grep of the 2025 paper text (nearest neighbour):
   - `lipmaa`=0, `moriai`=0, `modular addition`=0, `carry`=0, `zech`=0;
-  - `full spectrum`=0, `all c`=0; приведены лишь значения 64/33/21 (3 точки);
-  - `belt`=1 (вскользь, без анализа);
-  - «addition» — только «key additions»/XOR линейного слоя, НЕ модульное сложение.
-  Их объяснение аномалии — «cross-field transfer» + «pseudo-exponential
-  structure», это ДРУГАЯ рамка, чем наш мост к дифференциалу сложения.
+  - `full spectrum`=0, `all c`=0; only the values 64/33/21 (3 points) are given;
+  - `belt`=1 (in passing, no analysis);
+  - "addition" appears only as "key additions" / linear-layer XOR, NOT modular
+    addition. Their explanation is cross-field transfer + pseudo-exponential
+    structure — a different frame from our bridge to the addition differential.
 
-## Вердикт (осторожный)
-Наши три утверждения в найденной литературе и в ближайшем соседе ОТСУТСТВУЮТ.
-Это обнадёживает, но с оговорками:
-- то, что «π уязвим к extended-differential» — НЕ наше (это статья 2025);
-  наше — рамка (мост к сложению), полный спектр и контраст с BelT;
-- «не нашли» ≠ «точно ново»: c-дифференциальная литература большая, а идея
-  log↔сложение достаточно естественна, чтобы быть фольклором в ARX-кругах;
-  полную диагностику новизны делает рецензент/эксперт, не 6 поисков;
-- статья 2025 — препринт arXiv (рецензирование неизвестно).
+## Verdict (cautious)
+Our three claims are absent from the literature we searched and from the nearest
+neighbour. Encouraging, with caveats:
+- "π is weak under the extended differential" is NOT ours (it is the 2025 paper);
+  ours is the framing (the bridge to addition), the full spectrum, and the BelT
+  contrast;
+- "not found" ≠ "definitely new": the c-differential literature is large, and the
+  log↔addition idea is natural enough to be folklore in ARX circles; a full
+  novelty assessment is a reviewer's / expert's job, not six searches;
+- the 2025 paper is an arXiv preprint (peer-review status unknown).
 
-## Рекомендация
-Новизна выглядит достаточной, чтобы оформить КОРОТКУЮ ЗАМЕТКУ и выложить
-препринт (с честным разделением: что из 2025, что наше). Это и есть движение
-«к цели»: непубликованный результат — ещё не результат.
+## Recommendation
+The novelty looks sufficient to write a SHORT NOTE and post a preprint (with an
+honest split: what is from the 2025 paper, what is ours). This is the move "toward
+the goal": an unpublished result is not yet a result.

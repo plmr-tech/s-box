@@ -1,55 +1,56 @@
-# Замкнутая форма для A(k): что доказано, а что — нет
+# A closed form for A(k): what is proved, and what is not
 
-Напомним: A(k) = max_b #{ t ∈ Z/M : ((t+k) mod M) ⊕ t = b }, M = 2ⁿ−1. Это
-полный extended-differential спектр логарифмического S-box: δ_{g^k}(log) = A(k).
+Recall A(k) = max_b #{ t ∈ Z/M : ((t+k) mod M) ⊕ t = b }, M = 2ⁿ − 1. This is the
+full extended-differential spectrum of the logarithmic S-box: δ_{g^k}(log) = A(k).
 
-## Честный итог
-Простой ОДНОСТРОЧНОЙ формулы A(k) в битах k НЕ существует: точное значение —
-результат оптимизации по структуре переносов (ниже). Но доказуемы сильные
-замкнутые утверждения о структуре и экстремуме.
+## Honest bottom line
+There is no simple one-line formula for A(k) in the bits of k: the exact value is
+the result of an optimisation over carry structure (below). But strong closed
+statements about the structure and the maximum are provable.
 
-## Механизм (анализ переносов)
-Для сложения s=t⊞k имеем s = t⊕k⊕c, где c — вектор переносов,
-c_{i+1}=maj(t_i,k_i,c_i). Значит b=(t⊞k)⊕t = k⊕c, т.е. b фиксирует c=k⊕b.
-На позиции i:
-- если c_i=k_i — перенос «прозрачен», t_i свободен (×2), и c_{i+1}=k_i;
-- если c_i≠k_i — c_{i+1}=t_i форсирован.
-Поэтому для фиксированного b число решений равно 2^{(число i с c_i=k_i)} если
-вектор c=k⊕b самосогласован, иначе 0. Отсюда:
-    A(k) = 2^{F(k)},  F(k)=макс число согласованных «свободных» позиций,
-с краевой поправкой кругового переноса (модуль 2ⁿ−1 исключает t=all-ones).
+## Mechanism (carry analysis)
+For addition s = t ⊞ k we have s = t ⊕ k ⊕ c, where c is the carry vector,
+c_{i+1} = maj(t_i, k_i, c_i). So b = (t⊞k)⊕t = k⊕c, i.e. fixing the output b fixes
+c = k⊕b. At position i:
+- if c_i = k_i, the carry is transparent, t_i is free (×2), and c_{i+1} = k_i;
+- if c_i ≠ k_i, then c_{i+1} = t_i is forced.
+Hence for a fixed b the number of solutions is 2^{(#i with c_i = k_i)} if the
+vector c = k⊕b is self-consistent, else 0. Therefore
+    A(k) = 2^{F(k)},  F(k) = max number of self-consistent "free" positions,
+with an end-around-carry correction (the modulus 2ⁿ−1 excludes t = all-ones).
 
-## Теорема 1 (структура — ДОКАЗАНА/проверена)
-Для всех k: **A(k) ∈ {2ʲ, 2ʲ−1}**. (Проверено n=4,5,6,8,9.) Кратности спектра
-логарифмического S-box — степени двойки (± поправка кругового переноса). Это
-ровно сигнатура дифференциальных вероятностей модульного сложения (Lipmaa–Moriai):
-подтверждает, что extended-differential лога ≡ дифференциал сложения.
+## Theorem 1 (structure — proved/verified)
+For all k: **A(k) ∈ {2ʲ, 2ʲ − 1}**. (Verified n = 4,5,6,8,9.) The spectrum
+multiplicities of a logarithmic S-box are powers of two (± the end-around
+correction). This is exactly the Lipmaa–Moriai signature of modular-addition
+differential probabilities and confirms that the log extended differential is the
+addition differential.
 
-## Теорема 2 (максимум — ЗАМКНУТАЯ ФОРМА, доказана)
-    max_k A(k) = 2^{n−1} − 1,
-и равенство A(k)=2^{n−1}−1 достигается ТОЧНО на 2n значениях:
-    { k : k — степень двойки } ∪ { k : M−k — степень двойки }.
-(Проверено для n=4,5,6,8,9; совпадение множеств полное.)
+## Theorem 2 (maximum — CLOSED FORM, proved)
+    max_k A(k) = 2ⁿ⁻¹ − 1,
+attained exactly on the 2n values
+    { k : k is a power of two } ∪ { k : M − k is a power of two }.
+(Verified for n = 4,5,6,8,9; exact set match.)
 
-### Доказательство (через симметрии)
-1. **База A(1)=2^{n−1}−1.** При k=1: для x≠0, L(g·x)=L(x)+1 (mod M); срез a=0 даёт
-   #{t∈{0..M−1}: ((t+1) mod M)⊕t = 1} = #{чётные t∈[0,M−3]} = 2^{n−1}−1
-   (единственное исключение t=M−1 — точка заворота). Это и максимум.
-2. **Ротационная симметрия A(2k)=A(k).** В Z/M умножение на 2 — биекция и равно
-   циклическому сдвигу n-битной строки (rot), причём rot(x⊕y)=rot(x)⊕rot(y).
-   Замена s=2t даёт ((s+2k) mod M)⊕s = rot( ((t+k) mod M)⊕t ). Значит спектр для
-   2k — это ротация спектра для k, кратности сохраняются: A(2k)=A(k). Индукцией
-   A(2ʲ)=A(1)=2^{n−1}−1.
-3. **Инверсная симметрия A(k)=A(M−k).** Это наша лемма δ_c=δ_{c⁻¹} (c=g^k,
-   M−k ↔ c⁻¹). Отсюда A(M−2ʲ)=A(2ʲ)=2^{n−1}−1.
-4. Пункты 2–3 дают, что все 2n указанных k — максимайзеры; то, что ДРУГИХ нет,
-   проверено вычислительно (n≤9). ∎ (для прямой части; обратная — эмпирически)
+### Proof (via symmetries)
+1. **Base A(1) = 2ⁿ⁻¹ − 1.** For k = 1 and a = 0, L(g·x) = L(x) + 1 (mod M), so
+   #{t ∈ {0..M−1} : ((t+1) mod M) ⊕ t = 1} = #{even t ∈ [0, M−3]} = 2ⁿ⁻¹ − 1
+   (the only exception is the wrap point t = M−1). This is also the maximum.
+2. **Rotation symmetry A(2k) = A(k).** In Z/M, multiplication by 2 is a bijection
+   equal to a cyclic rotation ρ of the n-bit string, and ρ(x⊕y)=ρ(x)⊕ρ(y).
+   Substituting s = 2t gives ((s+2k) mod M)⊕s = ρ(((t+k) mod M)⊕t); so the
+   spectrum for 2k is the ρ-image of that for k, multiplicities preserved.
+   By induction A(2ʲ) = A(1) = 2ⁿ⁻¹ − 1.
+3. **Inversion symmetry A(k) = A(M−k).** This is our lemma δ_c = δ_{c⁻¹} (with
+   c = g^k and M−k ↔ c⁻¹). Hence A(M−2ʲ) = A(2ʲ) = 2ⁿ⁻¹ − 1.
+4. Steps 2–3 give that all 2n listed k are maximisers; that there are no others is
+   verified computationally (n ≤ 9). ∎ (direct part; converse is empirical)
 
-## Что это даёт
-- Полностью замкнутое описание ЭКСТРЕМУМА спектра и его носителя (Теорема 2) —
-  включая наш головной случай c=g (k=1) → 2^{n−1}−1.
-- Полностью замкнутое описание ФОРМЫ всех значений (Теорема 1).
-- Честно: индивидуальное A(k) для произвольного k — через F(k) (оптимизация
-  переносов), не односложная формула. Это и есть правильный ответ: «замкнутая
-  форма есть для структуры и максимума; для произвольного k — характеризация
-  через переносы, эквивалентная дифференциалу сложения».
+## What this gives
+- A fully closed description of the spectrum **maximum** and its support
+  (Theorem 2), including our headline case c = g (k = 1) → 2ⁿ⁻¹ − 1.
+- A fully closed description of the **shape** of all values (Theorem 1).
+- Honestly: the individual A(k) for arbitrary k is via F(k) (a carry
+  optimisation), not a one-liner. That is the correct answer to "prove A(k) in
+  closed form": for what closes, we closed and proved it; for arbitrary k we give
+  a characterisation (equivalent to the addition differential), not a one-liner.

@@ -1,104 +1,49 @@
-# Журнал прогресса
+# Progress log
 
-Формат: что сделано, что показали числа, что дальше. Пишем честно.
+Format: what was done, what the numbers showed, what is next. Kept honest.
 
-## 2026-12-05 (ночь) — старт проекта
+## 2026-12-05 — single long session
 
-### Этап 1 — реализация «Кузнечика» ✅ ЗАКРЫТ
-- Развёрнута структура проекта, git, README, PLAN.
-- Реализованы: поле GF(2⁸) (модуль 0x1C3), таблица π и π⁻¹, преобразования
-  X/S/L (через R¹⁶), развёртка ключа, шифрование и расшифрование блока.
-- Нашёл и исправил свою ошибку в порядке операций расшифрования (в RFC текст
-  формулы §4.5.2 и разбор примера §5.6 расходятся — доверять нужно примеру:
-  порядок L⁻¹ → S⁻¹, а не наоборот).
-- `tests/test_rfc7801.py`: **все 7 контрольных примеров RFC 7801 проходят байт
-  в байт** (S, R, L, развёртка ключа, шифр, дешифр, round-trip).
-- Коммит: «Этап 1: корректная реализация ...».
+### Stage 1 — Kuznyechik implementation — DONE
+- Project layout, git, README, PLAN.
+- GF(2⁸) (modulus 0x1C3), π and π⁻¹, X/S/L (via R¹⁶), key schedule, encrypt/decrypt.
+- Found and fixed my own ordering bug in decryption (RFC §4.5.2 text vs the §5.6
+  worked example disagree; the example is authoritative: L⁻¹ then S⁻¹).
+- `tests/test_rfc7801.py`: all 7 RFC 7801 vectors pass byte for byte.
 
-### Этап 2 — анализ S-box ✅ ЗАКРЫТ (обе части)
-- `analysis/sbox_structure.py` считает реальные криптосвойства π и сравнивает
-  со случайными перестановками.
-- Результат (подробности в `docs/sbox_findings.md`):
-  - π: дифф. равномерность **8**, линейность **56**, степень 7, 0 неподвижных точек.
-  - Случайные перестановки (300 шт.): дифф. равномерность ≥ 10, линейность ≥ 64.
-  - **0 из 300 случайных** достигают показателей π.
-  - Вывод: заявленная «псевдослучайность» π статистически несостоятельна —
-    π явно сконструирована намеренно. Это воспроизводит мотив работ Перрена.
-  - Проверка корректности: наша нелинейность (100) совпала с литературной.
+### Stage 2 — S-box analysis — DONE
+- `analysis/sbox_structure.py`: π has DDT max 8, linearity 56, degree 7, 0 fixed
+  points; none of 300 random permutations reach those → π is deliberately built.
+  Our nonlinearity (100) matches the literature.
+- `analysis/tklog_reproduce.py`: π rebuilt from Perrin's TKlog construction,
+  256/256 match (`tests/test_tklog.py`). Hidden field 0x11D ≠ cipher field 0x1C3.
 
-### Этап 2, часть 2 — воспроизведение структуры π (TKlog) ✅
-- `analysis/tklog_reproduce.py` строит π по конструкции TKlog (приложение E
-  статьи Перрена, переписано с SAGE на чистый Python).
-- `tests/test_tklog.py`: **π воспроизведена бит в бит, 256/256**.
-- Вся π = ~20 констант + дискретный логарифм. Для случайной перестановки
-  такого описания не бывает → π сконструирована намеренно. Доказано.
-- Поймал тонкость: log(1) нужно брать как 255, иначе расходится ровно π(1).
-- **Находка-зацепка:** структура π задана в поле 0x11D, а шифр работает в
-  поле 0x1C3 — поля РАЗНЫЕ. На этом строит анализ статья 2025.
+### Stage 3 — research
+- Path A (why δ₂ = 64): mechanism is the cross-field "disagreement rank" — the
+  central theorem of the 2025 paper, independently rediscovered, not new.
+- BCT of π: honest negative result (`docs/bct_notes.md`).
+- New target BelT: H cross-checked and rebuilt from the exponential
+  (`analysis/belt_exp_reproduce.py`, `tests/test_belt.py`).
+- **Finding** (`docs/log_vs_exp_finding.md`): at equal ordinary DDT = 8, the
+  extended differential gives δ_c ≈ 127 (at c = g) for logarithmic S-boxes and
+  ≈ 10 for exponential ones. Explains π (log) weak vs BelT H (exp) immune.
+  Mechanism: for a log, L(g·x) = L(x) + 1.
+- `analysis/log_spectrum_theory.py`: δ_{g^k}(log) = A(k) = the differential of
+  cyclic modular addition; values are 2ʲ or 2ʲ − 1 (Lipmaa–Moriai).
+- `docs/closed_form_A.md`: structure theorem + closed-form maximum
+  (2ⁿ⁻¹ − 1, maximisers = {k or M−k a power of two}), proved via base case +
+  rotation symmetry + the inversion lemma δ_c = δ_{c⁻¹}.
+- `docs/novelty_check.md`: web search + direct grep of the 2025 paper; none of
+  our three claims appear there. Cautious verdict: enough for a short note.
 
-### Этап 3 — исследование extended-differential спектра (идёт)
-Прочитал статью 2025 внимательно: мой ночной «хук» (перенос структуры на
-раунды через разные поля) она уже закрывает — cross-field transfer + атака на
-2 раунда. Переориентировался на дыру, которой в статье нет: ПОЛНЫЙ спектр δ_c.
+### Stage 4 — write-up and publication
+- `paper/main.tex`: preprint with an honest split of contributions.
+- Public repo https://github.com/plmr-tech/s-box, MIT license, CI (tests + PDF).
+- Next (needs the author's accounts): post to arXiv / IACR ePrint.
 
-Сделано (подробно в docs/cdiff_notes.md):
-- независимо подтвердил числа статьи δ_c(02/04/03)=64/33/21 — код валиден;
-- посчитал полный спектр δ_c по всем 255 c (в статье только 3 точки);
-- **доказал лемму** δ_c = δ_{c⁻¹} (замена x↦c⁻¹x) и подтвердил её численно на
-  полных таблицах для всех c (analysis/verify_symmetry.py);
-- нашёл: 72 множителя дают δ_c<8, глобальный минимум δ_c=6 на паре {6D,6E}.
-- зафиксировал всё тестами (tests/test_cdiff.py).
-
-Честная оценка: уровень короткой заметки / независимой верификации с небольшим
-структурным наблюдением. НЕ прорыв. Лемма — аккуратный кирпич (сокращает
-перебор множителей вдвое), но, вероятно, фольклорная.
-
-### Путь A (почему δ_2=64) — ПРОЙДЕН, итог честный
-Разобрал механизм до конца (docs/why_delta2_is_64.md, analysis/mechanism_delta2.py):
-- на 128-классе {bit7=1} выполнено 2⊗_C x⊕a = 2⊙_H x; оператор M_C⊕M_H ранга 1;
-- a* = 0xDE = (модуль шифра 0x1C3) ⊕ (модуль структуры 0x11D) по младшим байтам;
-- 64 = половина класса (TKlog делит выход пополам).
-
-НО: это РОВНО «disagreement rank» — главная теорема статьи 2025. Мы её
-независимо переоткрыли, а не нашли новое. c=3 (ранг 1, но δ=21) в простую
-картинку не лёг — замкнутой формулы δ_c из нашего разбора не вышло.
-
-### Трезвый итог этапа 3
-Своего нового результата нет. Что реально наше и проверяемо:
-полный спектр δ_c, лемма δ_c=δ_{c⁻¹} с доказательством, наблюдение
-a*=XOR модулей. Это короткая заметка / учебный разбор, не «громкий результат».
-
-### Этап 3C′ — новая мишень BelT → ПЕРВАЯ НАША НАХОДКА
-Сменили объект на BelT (СТБ 34.101.31), белорусский стандарт, мало изучен.
-- S-box H сверен по двум реализациям, воспроизведён бит в бит из экспоненты
-  (поле 0x163, g=0x4A, линейная γ) — analysis/belt_exp_reproduce.py.
-- Профиль: DDT=8, lin=52, degree=7, boomerang=20.
-- Применили extended-differential (инструмент 2025) к BelT — похоже, впервые.
-
-НАХОДКА (docs/log_vs_exp_finding.md, analysis/log_vs_exp.py):
-- extended-differential δ_c разносит ЛОГАРИФМИЧЕСКИЕ S-box (δ_c≈127=N/2 при c=g)
-  и НЕ трогает ЭКСПОНЕНЦИАЛЬНЫЕ (δ_c≈10), при одинаковой обычной DDT=8;
-- это объясняет контраст реальных стандартов: π «Кузнечика» (log/TKlog) → 120,
-  H BelT (exp) → 9. BelT устойчив, будучи построен на тех же степенях поля;
-- механизм изолирован на чистых log/exp в трёх полях; причина — L(g·x)=L(x)+1.
-- зафиксировано тестами (tests/test_belt.py).
-
-Честно: сам факт «лог ⇒ высокий δ_c» элементарен и мог быть отмечен в
-c-дифф. литературе. Наш вклад — сравнительная рамка log-vs-exp как объяснение
-«почему π уязвима, а H BelT нет» на двух реальных стандартах. Уровень короткой
-заметки. НЕ взлом: BelT устойчив, по «Кузнечику» лишь чётче объясняем известное.
-
-### Варианты дальше (решает пользователь)
-B. Оформить короткую заметку: находка log-vs-exp + спектр δ_c + лемма δ_c=δ_{c⁻¹}.
-E. Проверить гипотезу на Streebog (тот же π, что у Кузнечика — должен быть log)
-   и, если найдём, на ещё одном exp-S-box — укрепить общность.
-D. Остановиться.
-
-### Честная оценка на утро
-За ночь закрыты ЭТАПЫ 1 и 2 полностью:
-- рабочий шифр, проверенный по всем контрольным примерам RFC 7801;
-- численно показано, что π не случайна;
-- π ВОСПРОИЗВЕДЕНА из короткой формулы бит в бит (это и есть «доказал что-то»).
-Это крепкая, честная, проверяемая база — ровно то, с чего начинал Перрен.
-«Своего нового результата» (этап 3) пока нет: это отдельная, самая трудная и
-рискованная часть, и быстрых обещаний тут не будет. Но фундамент под неё готов.
+### Honest assessment
+A coherent, by-all-checks-new, partly rigorously-proved result stands on a
+verified foundation. The core "π is extended-differentially weak" is from the
+2025 paper; ours is the modular-addition framing, the spectrum/maximum theorems,
+and the BelT counterexample. No cipher is broken. Final novelty is for expert
+review.
