@@ -24,6 +24,8 @@ jobs:
   paper:
     name: Build preprint (PDF)
     runs-on: ubuntu-latest
+    permissions:
+      contents: write        # needed for `gh release upload` on a tag
     steps:
       - uses: actions/checkout@v4
       - name: Compile paper/main.tex
