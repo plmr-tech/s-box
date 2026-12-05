@@ -322,6 +322,47 @@ linear wrapping ($\pi^{-1}$ and $H^{-1}$ are flat), since a linear map before th
 logarithm does not commute with field multiplication; extending to input-wrapped
 logs would require searching the $8\times8$ invertible linear group.
 
+\section{A design criterion: avoid logarithmic S-boxes}\label{sec:criterion}
+
+The weakness is not an accident of $\pi$; it is forced by the logarithmic shape,
+and it survives the wrappings a designer would plausibly add.
+
+\begin{proposition}[Invariance]\label{prop:inv}
+Let $L$ be a logarithmic S-box, $T_e(x)=x\xor e$ an input translation, and
+$A(y)=M(y)\xor d$ an output affine map with $M$ an invertible $\F_2$-linear map.
+Then $A\circ L\circ T_e$ has the same extended-differential uniformity
+$\delta^\star=\max_{c\neq0,1,\,a}\nabla_c(a,b)$ as $L$ itself.
+\end{proposition}
+\begin{proof}
+Write $S=A\circ L\circ T_e$. Then
+$S(cx\xor a)\xor S(x)=M\big(L(T_e(cx\xor a))\xor L(T_e(x))\big)$: the output constant
+$d$ cancels in the difference and the linear $M$ factors out, so the multiset of
+output differences is the $M$-image of that of $L\circ T_e$, preserving every
+multiplicity. For $L\circ T_e$, substitute $y=x\xor e$: $L(c(y\xor e)\xor a)\xor
+L(y)=L(cy\xor(ce\xor a))\xor L(y)$, i.e.\ the table of $L$ with the input
+difference relabelled $a\mapsto ce\xor a$, a bijection for each fixed $c$. Hence
+$\delta^\star(S)=\delta^\star(L)$.
+\end{proof}
+
+By Theorem~\ref{thm:max}, $\delta^\star(L)=2^{n-1}-1$, catastrophic. We verified
+Proposition~\ref{prop:inv} numerically in $L$'s field: output XOR-constant, input
+XOR-constant, output invertible-linear, output affine, and input-translation with
+output-linear all keep $\delta^\star=127$ for $n=8$; only a \emph{general input
+invertible-linear} map destroys it (dropping it to $10$), since such a map does
+not commute with field multiplication.
+
+\begin{quote}\itshape
+Design criterion. An $(n,n)$ S-box that equals a discrete logarithm up to an
+output affine map and an input translation has extended-differential uniformity
+$2^{n-1}-1$, regardless of field or generator. Such S-boxes should be avoided
+wherever multiplicative / commutative differential cryptanalysis is in scope.
+\end{quote}
+
+The Streebog/Kuznyechik $\pi$ is exactly of this form (a logarithm with an output
+linear layer), which is why it is caught; the field scan of \S\ref{sec:detector}
+is the corresponding necessary-condition check, defeated only by an input
+invertible-linear mask. BelT's $H$ is exponential, not of this form, and is immune.
+
 \section{Prior work and the scope of our claims}\label{sec:prior}
 
 The extended differential~\eqref{eq:extdiff}, the uniformities $64/33/21$ for
@@ -337,9 +378,11 @@ modular-addition differential $A(k)$ (Prop.~\ref{prop:bridge}); the
 power-of-two structure (Thm.~\ref{thm:shape}) and the closed-form maximum with
 its symmetry proof (Thm.~\ref{thm:max}, Lemmas~\ref{lem:inv}--\ref{lem:rot});
 the logarithmic/exponential dichotomy with BelT as an explicit immune
-counterexample; and the field-scan reverse-engineering signal
+counterexample; the field-scan reverse-engineering signal
 (\S\ref{sec:detector}) that recovers the hidden field and generator of the
-$\pi$-shape from its table alone. A literature and in-text search of~\cite{sdm2025} found none of
+$\pi$-shape from its table alone; and a design criterion
+(\S\ref{sec:criterion}) with an invariance proof, ruling out logarithmic
+S-boxes up to output-affine and input-translation wrappers. A literature and in-text search of~\cite{sdm2025} found none of
 these three; we nonetheless regard a full novelty assessment as the task of
 expert review, and note that~\cite{sdm2025} is a preprint. No cipher is broken
 here: BelT is immune, and for Kuznyechik we only re-explain a known weakness.

@@ -56,6 +56,20 @@ Specific, not just sensitive: AES, the bare inverse, and random S-boxes stay fla
 
 ---
 
+## 🚫 A design criterion (no-go)
+
+Don't build an S-box as a discrete logarithm. Ever.
+
+Up to an output-affine map and an input XOR, its extended-differential uniformity is `2ⁿ⁻¹−1` — catastrophic. 💥
+
+Proved invariant under those wrappers; broken only by a full input-linear mask. 🔒
+
+So "is my S-box a disguised logarithm?" becomes a concrete, checkable question.
+
+📝 [`docs/criterion.md`](docs/criterion.md)
+
+---
+
 ## ⚖️ Honest scope
 
 The extended-differential tool and π's weakness are from Stănică–Dutta–Mandal (arXiv:2507.02181).
