@@ -40,6 +40,24 @@ Extending to input-wrapped logs would require searching the 8x8 invertible linea
 group (~2^62), which brute force cannot do. So this is a signal for the
 output-wrapped-log shape, not a universal test.
 
+## Specificity: no false positives
+
+`analysis/battery_scan.py` runs the detector on a battery of 8-bit S-boxes
+generated from their definitions (no transcription risk):
+
+| S-box | top field | D | gap | verdict |
+|---|---|---|---|---|
+| Kuznyechik/Streebog π | 0x11D | 120 | 62 | LOG → field 0x11D, g=0x02 |
+| AES S-box | 0x1BD | 11 | 2 | flat |
+| bare inverse x²⁵⁴ (0x11B) | 0x1BD | 11 | 2 | flat |
+| random permutation | 0x169 | 10 | 1 | flat |
+| pure log (0x11D) | 0x11D | 127 | 59 | LOG (control) |
+| pure exp (0x11D) | — | 10 | 0 | flat (control) |
+
+Only the log→linear shape (π, and Streebog which shares π) lights up, with a huge
+margin. Independently designed S-boxes (AES, the bare inverse power map, a random
+permutation) stay flat. So the signal is specific, not just sensitive.
+
 ## Why it matters
 Perrin reverse-engineered `pi` via its LAT and algebraic decomposition. This is a
 different, cheap, independent signal that pinpoints the same hidden field (0x11D)

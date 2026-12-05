@@ -269,6 +269,46 @@ every field tested. BelT is therefore immune to the extended differential,
 despite sharing the finite-field-power lineage of $\pi$. This is a clean
 counterexample isolating ``logarithmic'' as the operative property.
 
+\section{A reverse-engineering signal}\label{sec:detector}
+
+The dependence of the explosion on the field turns the extended differential into
+a cheap structural test. Given only the lookup table of a permutation $S$, scan
+every field $\F_{2^8}=\F_2[x]/m(x)$ (there are $30$ irreducible $m$ of degree $8$)
+and compute the $a=0$ detector
+\[
+  D_m(S)=\max_{c\neq0,1}\ \max_b\ \#\{x:\ S(c\odot_m x)\xor S(x)=b\},
+\]
+where $\odot_m$ is multiplication in the field defined by $m$. A logarithmic S-box
+blows up only in its own field, so the maximising $m$ reveals the hidden field and
+the maximising $c$ reveals the generator.
+
+\begin{table}[h]\centering
+\begin{tabular}{lcccl}
+\toprule
+S-box & top field & $D_m$ & gap to 2nd & verdict \\
+\midrule
+Kuznyechik $\pi$ & $\mathtt{0x11D}$ & $120$ & $62$ & log; field $\mathtt{0x11D}$, generator $\mathtt{0x02}$ \\
+BelT $H$ & --- & $8$ & $0$ & flat (not caught) \\
+pure log ($\mathtt{0x11D}$) & $\mathtt{0x11D}$ & $127$ & $59$ & log (control) \\
+pure exp ($\mathtt{0x11D}$) & --- & $10$ & $0$ & flat (control) \\
+\bottomrule
+\end{tabular}
+\caption{Field scan (the $a=0$ detector, $\approx 6$ s). For $\pi$ the scan
+recovers, from the table alone, that it is logarithmic, its hidden field, and the
+generator, with a large margin.}
+\end{table}
+
+The signal is also specific: on a battery of independently designed S-boxes
+(AES, the bare inverse power map $x^{254}$, a random permutation) the detector
+stays flat (gap $\le 2$), so only the $\pi$-shape lights up. This is an
+independent, decomposition-free counterpart to the reverse-engineering
+of Perrin and Udovenko. Its scope is the ``logarithm then output-linear'' shape of
+$\pi$: output-side linear wrapping preserves the resonance, so $\pi$ is caught
+cleanly. It does \emph{not} catch exponential S-boxes ($H$ is flat), nor input-side
+linear wrapping ($\pi^{-1}$ and $H^{-1}$ are flat), since a linear map before the
+logarithm does not commute with field multiplication; extending to input-wrapped
+logs would require searching the $8\times8$ invertible linear group.
+
 \section{Prior work and the scope of our claims}\label{sec:prior}
 
 The extended differential~\eqref{eq:extdiff}, the uniformities $64/33/21$ for
@@ -283,8 +323,10 @@ Our contributions are: the identification of $\delta_{g^k}(L)$ with the
 modular-addition differential $A(k)$ (Prop.~\ref{prop:bridge}); the
 power-of-two structure (Thm.~\ref{thm:shape}) and the closed-form maximum with
 its symmetry proof (Thm.~\ref{thm:max}, Lemmas~\ref{lem:inv}--\ref{lem:rot});
-and the logarithmic/exponential dichotomy with BelT as an explicit immune
-counterexample. A literature and in-text search of~\cite{sdm2025} found none of
+the logarithmic/exponential dichotomy with BelT as an explicit immune
+counterexample; and the field-scan reverse-engineering signal
+(\S\ref{sec:detector}) that recovers the hidden field and generator of the
+$\pi$-shape from its table alone. A literature and in-text search of~\cite{sdm2025} found none of
 these three; we nonetheless regard a full novelty assessment as the task of
 expert review, and note that~\cite{sdm2025} is a preprint. No cipher is broken
 here: BelT is immune, and for Kuznyechik we only re-explain a known weakness.

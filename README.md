@@ -50,6 +50,8 @@ From the lookup table alone. In ~6 seconds. No decomposition search.
 
 Catches the Streebog/Kuznyechik shape (log → linear). Not exp, not input-wrapped. ⚠️
 
+Specific, not just sensitive: AES, the bare inverse, and random S-boxes stay flat. 🚫🎭
+
 📝 [`docs/detector.md`](docs/detector.md)
 
 ---
