@@ -1,11 +1,11 @@
-"""Extended-differential спектр δ_c для S-box H шифра BelT.
+"""Extended-differential spectrum delta_c of the BelT S-box H.
 
-∇_c(a,b) = #{x : H(c·x ⊕ a) ⊕ H(x) = b}, умножение c·x в поле GF(2^8)/0x163
-(собственное «скрытое» поле BelT, в котором H = экспонента ∘ линейная).
-δ_c = max_{a,b} ∇_c(a,b).
+nabla_c(a,b) = #{x : H(c*x XOR a) XOR H(x) = b}, with c*x in GF(2^8)/0x163
+(BelT's own "hidden" field, where H is exponential o linear).
+delta_c = max_{a,b} nabla_c(a,b).
 
-Насколько известно, extended-differential (инструмент 2025 г.) к BelT ещё не
-применяли. Считаем полный спектр и смотрим на аномалии. Ничего не подгоняем.
+As far as we know, the extended differential (the 2025 tool) had not been applied
+to BelT. We compute the full spectrum and look for anomalies. Nothing is tuned.
 """
 import os
 import sys
@@ -51,8 +51,8 @@ def delta_c(c):
 
 def main():
     print("=" * 66)
-    print("Extended-differential спектр δ_c для S-box H шифра BelT")
-    print("умножение в собственном скрытом поле GF(2^8)/0x163")
+    print("Extended-differential spectrum delta_c of the BelT S-box H")
+    print("multiplication in BelT's own hidden field GF(2^8)/0x163")
     print("=" * 66)
 
     spec = {}
@@ -66,22 +66,22 @@ def main():
     dist = {}
     for v in vals:
         dist[v] = dist.get(v, 0) + 1
-    print(f"\nδ_c: min={min(vals)}  max={max(vals)}  среднее={sum(vals)/len(vals):.2f}")
-    print("распределение δ_c (значение: сколько c):")
+    print(f"\ndelta_c: min={min(vals)}  max={max(vals)}  mean={sum(vals)/len(vals):.2f}")
+    print("distribution of delta_c (value: how many c):")
     for v in sorted(dist):
-        print(f"   δ={v:3d}: {dist[v]} шт.")
+        print(f"   d={v:3d}: {dist[v]} of them")
 
     mx = max(vals)
     top = sorted([c for c in spec if spec[c] == mx])
-    print(f"\nмаксимум δ_c={mx} при c = {[f'0x{c:02X}' for c in top]}")
+    print(f"\nmaximum delta_c={mx} at c = {[f'0x{c:02X}' for c in top]}")
     ranked = sorted(spec.items(), key=lambda kv: -kv[1])[:10]
-    print("топ-10 c по δ_c  (c, δ_c, a*, b*):")
+    print("top-10 c by delta_c  (c, delta_c, a*, b*):")
     for c, d in ranked:
         a, b = argmax[c]
-        print(f"   c=0x{c:02X}  δ={d:3d}  a=0x{a:02X} b=0x{b:02X}")
+        print(f"   c=0x{c:02X}  d={d:3d}  a=0x{a:02X} b=0x{b:02X}")
 
-    print("\nдля сравнения: у «Кузнечика» (поле шифра 0x1C3) max δ_c=64 (c=02),")
-    print("классическая дифф. равномерность H(BelT) = 8 (c=1).")
+    print("\nfor comparison: Kuznyechik (cipher field 0x1C3) has max delta_c=64 (c=02),")
+    print("and the ordinary differential uniformity of BelT H = 8 (c=1).")
 
     os.makedirs(os.path.join(os.path.dirname(__file__), "..", "results"),
                 exist_ok=True)
@@ -91,7 +91,7 @@ def main():
         for c in range(1, N):
             a, b = argmax[c]
             f.write(f"{c:02X},{spec[c]},{a:02X},{b:02X}\n")
-    print("\n[сохранено в results/belt_cdiff_spectrum.csv]")
+    print("\n[saved to results/belt_cdiff_spectrum.csv]")
 
 
 if __name__ == "__main__":

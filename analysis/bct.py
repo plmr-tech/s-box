@@ -1,14 +1,14 @@
-"""Таблица бумеранг-связности (BCT) S-box π «Кузнечика» и её структура.
+"""Boomerang Connectivity Table (BCT) of the Kuznyechik S-box pi, and its structure.
 
 BCT (Cid, Huang, Peyrin, Sasaki, Song, EUROCRYPT 2018):
-    BCT[a][b] = #{ x : π⁻¹(π(x) ⊕ b) ⊕ π⁻¹(π(x ⊕ a) ⊕ b) = a },  a,b ≠ 0.
-Бумеранг-равномерность = max_{a,b≠0} BCT[a][b].
+    BCT[a][b] = #{ x : pi^{-1}(pi(x) XOR b) XOR pi^{-1}(pi(x XOR a) XOR b) = a },  a,b != 0.
+Boomerang uniformity = max_{a,b!=0} BCT[a][b].
 
-Вопрос этапа 3C: отпечатывается ли в BCT то же «несоответствие полей»
-(0x1C3 шифра vs 0x11D скрытой структуры), что и в дифференциалах у статьи 2025?
+Stage 3C question: does the same "field mismatch" (0x1C3 cipher vs 0x11D hidden)
+that governs the DIFFERENTIALS imprint on the BCT?
 
-Шаг 1 (этот файл): посчитать BCT, её максимум, где он достигается, и
-распределение значений. Структуру относительно полей проверим отдельно.
+Step 1 (this file): compute the BCT, its maximum, where it is attained, and the
+distribution of values. The structure vs the fields is checked separately.
 """
 import os
 import sys
@@ -28,13 +28,13 @@ Pi = bytes(PI_INV)
 
 
 def boomerang_uniformity():
-    """Возвращает (максимум, список (a,b) с максимумом, распределение значений)."""
+    """Return (maximum, list of (a,b) at the maximum, distribution of values)."""
     best = 0
     argmax = []
     dist = {}
     for a in range(1, N):
-        Pa = [P[x ^ a] for x in range(N)]     # π(x⊕a)
-        Px = P                                 # π(x)
+        Pa = [P[x ^ a] for x in range(N)]     # pi(x^a)
+        Px = P                                 # pi(x)
         for b in range(1, N):
             cnt = 0
             for x in range(N):
@@ -51,15 +51,15 @@ def boomerang_uniformity():
 
 def main():
     print("=" * 66)
-    print("BCT S-box π «Кузнечика»: бумеранг-равномерность и распределение")
+    print("BCT of the Kuznyechik S-box pi: boomerang uniformity and distribution")
     print("=" * 66)
     best, argmax, dist = boomerang_uniformity()
-    print(f"\nбумеранг-равномерность = {best}")
-    print(f"(для сравнения: дифференциальная равномерность π = 8)")
-    print(f"число ячеек (a,b) с максимумом: {len(argmax)}")
-    print(f"первые максимумы (a,b): {[(f'{a:02X}',f'{b:02X}') for a,b in argmax[:12]]}")
+    print(f"\nboomerang uniformity = {best}")
+    print(f"(for comparison: differential uniformity of pi = 8)")
+    print(f"number of cells (a,b) at the maximum: {len(argmax)}")
+    print(f"first maxima (a,b): {[(f'{a:02X}',f'{b:02X}') for a,b in argmax[:12]]}")
 
-    print("\nраспределение значений BCT[a][b] (значение: сколько ячеек):")
+    print("\ndistribution of BCT[a][b] values (value: how many cells):")
     for v in sorted(dist):
         bar = "#" * min(60, dist[v] // 50)
         print(f"   {v:3d}: {dist[v]:6d} {bar}")
@@ -74,7 +74,7 @@ def main():
         f.write("dist(value:count):\n")
         for v in sorted(dist):
             f.write(f"  {v}:{dist[v]}\n")
-    print(f"\n[сохранено в results/bct_summary.txt]")
+    print(f"\n[saved to results/bct_summary.txt]")
 
 
 if __name__ == "__main__":

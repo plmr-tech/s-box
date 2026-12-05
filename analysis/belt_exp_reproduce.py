@@ -1,13 +1,13 @@
-"""Воспроизведение S-box H шифра BelT из экспоненциальной конструкции.
+"""Reconstruct the BelT S-box H from its exponential construction.
 
-Источник: Perrin & Udovenko, "Exponential S-Boxes: a Link Between the S-Boxes of
-BelT and Kuznyechik/Streebog", ToSC 2016(2), приложение A (SAGE-скрипт).
-Здесь переписано на чистый Python и сверяется с таблицей H (src/dilithium/belt_sbox.py).
+Source: Perrin & Udovenko, "Exponential S-Boxes: a Link Between the S-Boxes of
+BelT and Kuznyechik/Streebog", ToSC 2016(2), Appendix A (SAGE script). Rewritten
+in pure Python and checked against the H table in src/dilithium/belt_sbox.py.
 
-Конструкция: H = ω_H ∘ exp_{λ,10}, где
-  - поле GF(2^8) с модулем x^8+x^6+x^5+x+1 = 0x163;
-  - база g = 0x4A; «экспонента» x↦g^x со вставкой нуля на позицию 10;
-  - ω_H — линейная матрица γ 8×8 над F2.
+Construction: H = omega_H o exp_{lambda,10}, where
+  - the field is GF(2^8) with modulus x^8+x^6+x^5+x+1 = 0x163;
+  - the base is g = 0x4A; the "exponential" x->g^x with a zero inserted at index 10;
+  - omega_H is an 8x8 F2-linear matrix gamma.
 """
 import os
 import sys
@@ -21,9 +21,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from dilithium.belt_sbox import H as H_OFFICIAL  # noqa: E402
 
 BELT_MOD = 0x163      # x^8 + x^6 + x^5 + x + 1
-G = 0x4A              # база экспоненты (из SAGE-скрипта статьи)
+G = 0x4A              # exponential base (from the paper's SAGE script)
 
-# матрица γ (ω_H) из приложения A, по строкам
+# matrix gamma (omega_H) from Appendix A, by rows
 GAMMA = [
     [1, 1, 1, 0, 1, 1, 1, 0],
     [1, 1, 0, 1, 1, 1, 0, 0],
@@ -49,7 +49,7 @@ def fmul(a, b, mod=BELT_MOD):
 
 
 def applymat(x, mat=GAMMA):
-    """Точно как applymat в SAGE: вектор [b7..b0], умножение над F2, разворот."""
+    """Exactly like applymat in SAGE: vector [b7..b0], multiply over F2, reverse."""
     bits = [(x >> i) & 1 for i in range(8)][::-1]        # [b7,b6,...,b0]
     y = []
     for row in mat:
@@ -59,14 +59,14 @@ def applymat(x, mat=GAMMA):
 
 
 def belt_H():
-    # exp: g^x для x=1..255 (255 значений), затем вставить 0 на позицию 10
+    # exp: g^x for x=1..255 (255 values), then insert 0 at index 10
     pre = []
     val = 1
     for _ in range(1, 256):
         val = fmul(val, G)
         pre.append(val)          # pre[k] = g^(k+1)
-    pre.insert(10, 0)            # теперь длина 256, pre[10]=0
-    # линейный слой ω_H
+    pre.insert(10, 0)            # length 256, pre[10]=0
+    # the linear layer omega_H
     return [applymat(pre[x]) for x in range(256)]
 
 
@@ -75,16 +75,16 @@ def main():
     official = list(H_OFFICIAL)
     match = built == official
     diffs = [x for x in range(256) if built[x] != official[x]]
-    print("Воспроизведение S-box H шифра BelT из экспоненциальной конструкции")
-    print(f"поле GF(2^8)/0x{BELT_MOD:X}, база g=0x{G:02X}, линейный слой γ 8×8")
-    print(f"совпадение с официальной таблицей H: {'ДА, бит в бит' if match else 'НЕТ'}")
+    print("Reconstructing the BelT S-box H from the exponential construction")
+    print(f"field GF(2^8)/0x{BELT_MOD:X}, base g=0x{G:02X}, 8x8 linear layer gamma")
+    print(f"match with the official H table: {'YES, bit for bit' if match else 'NO'}")
     if not match:
-        print(f"  расхождений: {len(diffs)} на позициях {diffs[:8]}")
+        print(f"  mismatches: {len(diffs)} at positions {diffs[:8]}")
         for x in diffs[:4]:
-            print(f"    x={x:02X}: построено {built[x]:02X}, официально {official[x]:02X}")
+            print(f"    x={x:02X}: built {built[x]:02X}, official {official[x]:02X}")
     else:
-        print("  H полностью задаётся экспонентой в поле 0x163 и линейной матрицей.")
-        print("  У BelT, как и у «Кузнечика», S-box имеет скрытую полевую структуру.")
+        print("  H is fully determined by an exponential in field 0x163 and a linear map.")
+        print("  Like Kuznyechik, the BelT S-box has a hidden finite-field structure.")
     return 0 if match else 1
 
 

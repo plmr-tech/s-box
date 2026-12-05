@@ -1,12 +1,12 @@
-"""Проверка общности дихотомии log-vs-exp: разные поля, образующие, обёртки.
+"""Generality of the log-vs-exp dichotomy: different fields, generators, wrappers.
 
-Для набора полей GF(2^8) строим чистые exp (E(x)=g^x) и log (L(x)=log_g x) S-box
-и считаем max_c δ_c. Затем оборачиваем их случайной обратимой линейной картой
-(как реальные π/H), чтобы убедиться, что обёртка дихотомию не ломает.
+For a set of GF(2^8) fields we build pure exp (E(x)=g^x) and log (L(x)=log_g x)
+S-boxes and compute max_c delta_c. Then we wrap them in a random invertible linear
+map (like the real pi/H) to confirm the wrapper does not break the dichotomy.
 
-Ожидание: exp ≈ базовая линия (≈8–12), log ≈ N/2 (≈127) при c=g, и обёртка
-это сохраняет (линейная/аффинная карта не меняет дифференциальные таблицы по
-модулю перестановки строк/столбцов — проверяем эмпирически).
+Expectation: exp ~ baseline (~8-12), log ~ N/2 (~127) at c=g, and the wrapper
+preserves this (a linear/affine map does not change the differential tables up to a
+permutation of rows/columns — checked empirically).
 """
 import os
 import random
@@ -19,7 +19,7 @@ except Exception:
 
 N = 256
 
-# неприводимые многочлены степени 8 (младшие 9 бит)
+# irreducible polynomials of degree 8 (low 9 bits)
 FIELDS = [0x11B, 0x11D, 0x12B, 0x12D, 0x14D, 0x15F, 0x163, 0x165,
           0x169, 0x171, 0x177, 0x18B, 0x1A9, 0x1C3, 0x1CF, 0x1E7]
 
@@ -53,19 +53,13 @@ def find_generator(mod):
 
 def exp_log(mod, g):
     fmul = make_mul(mod)
-    exp = [0] * N
     log = [0] * N
-    v = 1
-    for e in range(255):
-        exp[(e) % N] = v  # temp
-        v = fmul(v, g)
-    # корректно: exp[x]=g^x
-    exp = [0] * N
-    v = 1
     powers = []
+    v = 1
     for e in range(255):
         powers.append(v)
         v = fmul(v, g)
+    exp = [0] * N
     for x in range(1, N):
         exp[x] = powers[x % 255]
     for e, val in enumerate(powers):
@@ -92,12 +86,10 @@ def max_delta_c(S, mod, only_c=None):
 
 
 def random_linear_map(seed):
-    """Случайная обратимая 8×8 матрица над F2 как перестановка-обёртка."""
+    """A random invertible 8x8 matrix over F2 as a wrapping permutation."""
     rng = random.Random(seed)
     while True:
         cols = [rng.randrange(1, N) for _ in range(8)]
-        # проверим обратимость: образы базиса линейно независимы
-        basis = []
         span = {0}
         ok = True
         for v in cols:
@@ -108,7 +100,6 @@ def random_linear_map(seed):
             for s in span:
                 newspan.add(s ^ v)
             span = newspan
-            basis.append(v)
         if ok and len(span) == N:
             def L(x, cols=cols):
                 r = 0
@@ -120,9 +111,9 @@ def random_linear_map(seed):
 
 
 def main():
-    print("Sweep общности: max_c δ_c для чистых exp и log в разных полях")
+    print("Generality sweep: max_c delta_c for pure exp and log across fields")
     print("=" * 70)
-    print(f"{'поле':>7} {'g':>4} | {'exp max δc':>11} | {'log max δc (c=g?)':>18}")
+    print(f"{'field':>7} {'g':>4} | {'exp max dc':>11} | {'log max dc (c=g?)':>18}")
     print("-" * 70)
     exp_vals, log_vals = [], []
     for mod in FIELDS:
@@ -138,11 +129,10 @@ def main():
         print(f"0x{mod:03X} 0x{g:02X} | {de:11d} | {dl:6d}  (c=0x{al[0]:02X}{' =g' if at_g else ''})")
 
     print("-" * 70)
-    print(f"EXP: max δc диапазон [{min(exp_vals)}, {max(exp_vals)}]  — у всех низкий")
-    print(f"LOG: max δc диапазон [{min(log_vals)}, {max(log_vals)}]  — у всех ≈N/2")
+    print(f"EXP: max dc range [{min(exp_vals)}, {max(exp_vals)}]  — all low")
+    print(f"LOG: max dc range [{min(log_vals)}, {max(log_vals)}]  — all ~N/2")
 
-    # обёртка линейной картой
-    print("\nУстойчивость к линейной обёртке (поле 0x11D, g=0x02):")
+    print("\nRobustness to a linear wrapper (field 0x11D, g=0x02):")
     mod, g = 0x11D, 0x02
     exp, log = exp_log(mod, g)
     for seed in (1, 7, 42):
@@ -151,8 +141,8 @@ def main():
         log_w = [L(log[x]) for x in range(N)]
         de, _ = max_delta_c(exp_w, mod)
         dl, _ = max_delta_c(log_w, mod)
-        print(f"  seed={seed:2d}: обёрнутый exp max δc={de:3d}, log max δc={dl:3d}")
-    print("  (линейная обёртка выхода сохраняет дихотомию)")
+        print(f"  seed={seed:2d}: wrapped exp max dc={de:3d}, log max dc={dl:3d}")
+    print("  (an output linear wrapper preserves the dichotomy)")
 
 
 if __name__ == "__main__":

@@ -1,15 +1,15 @@
-"""Замкнутая форма всего extended-differential спектра чистого лог-S-box.
+"""Closed form for the whole extended-differential spectrum of a pure log S-box.
 
-Для L(x)=log_g(x) и c=g^k выполнено L(g^k·x) = L(x)+k (mod M), M=2^n-1. Срез a=0
-даёт
-    ∇_{g^k}(0,b) = #{ t ∈ Z/M : ((t+k) mod M) ⊕ t = b }  (+ член x=0).
-Определим A(k) = max_b этого числа — «спектр циклического сложения-XOR».
+For L(x)=log_g(x) and c=g^k we have L(g^k*x) = L(x)+k (mod M), M=2^n-1. The a=0
+slice gives
+    nabla_{g^k}(0,b) = #{ t in Z/M : ((t+k) mod M) XOR t = b }  (+ the x=0 term).
+Define A(k) = max_b of this count — the "cyclic add-XOR" spectrum.
 
-Гипотеза: δ_{g^k}(L) = A(k) для всех k, т.е. полный спектр лога = спектр A(k).
-Это сводит extended-differential логарифмического S-box к ДИФФЕРЕНЦИАЛУ
-МОДУЛЬНОГО СЛОЖЕНИЯ (классическая теория Lipmaa–Moriai).
+Hypothesis: delta_{g^k}(L) = A(k) for all k, i.e. the full log spectrum = the A(k)
+spectrum. This reduces the extended differential of a logarithmic S-box to the
+DIFFERENTIAL OF MODULAR ADDITION (the classical Lipmaa-Moriai theory).
 
-Проверяем: прямой δ_{g^k}(L) (полный max по a,b) против A(k) для всех k.
+We check: the direct delta_{g^k}(L) (full max over a,b) against A(k) for all k.
 """
 import os
 import sys
@@ -48,7 +48,7 @@ def log_table(mod, g):
 
 
 def delta_c_full(S, c, mod):
-    """Полный max по a,b для ∇_c(a,b) данного S-box."""
+    """Full max over a,b of nabla_c(a,b) for the given S-box."""
     fmul = make_mul(mod)
     cx = [fmul(c, x) for x in range(N)]
     best = 0
@@ -73,14 +73,8 @@ def main():
     mod, g = 0x11D, 0x02
     L = log_table(mod, g)
     fmul = make_mul(mod)
-    # лог по основанию g: c = g^k -> k
-    clog = {}
-    v = 1
-    for k in range(255):
-        clog[v] = k
-        v = fmul(v, g)
 
-    print("Проверка: δ_{g^k}(log) == A(k) для всех k=1..254 ?")
+    print("Check: delta_{g^k}(log) == A(k) for all k = 1..254 ?")
     mism = []
     rows = []
     for k in range(1, 255):
@@ -91,27 +85,27 @@ def main():
         if dk != ak:
             mism.append((k, c, dk, ak))
     if not mism:
-        print("  СОВПАЛО для всех k. Полный спектр лога = спектр A(k)")
-        print("  => extended-differential лог-S-box ≡ дифференциал (t+k)⊕t,")
-        print("     т.е. ДИФФЕРЕНЦИАЛ МОДУЛЬНОГО СЛОЖЕНИЯ по mod (2^n-1).")
+        print("  MATCH for all k. The full log spectrum = the A(k) spectrum")
+        print("  => the extended differential of a log S-box is the differential")
+        print("     of (t+k) XOR t, i.e. MODULAR ADDITION mod (2^n-1).")
     else:
-        print(f"  расхождения в {len(mism)} точках (первые 8): {mism[:8]}")
-        print("  => δ_c не целиком определяется срезом a=0; max иногда на a≠0.")
+        print(f"  mismatches at {len(mism)} points (first 8): {mism[:8]}")
+        print("  => delta_c is not fully determined by the a=0 slice; the max is")
+        print("     sometimes attained at a != 0.")
 
-    # сводка распределения A(k)
     from collections import Counter
     dist = Counter(ak for _, _, _, ak in rows)
-    print("\nраспределение δ_c = A(k) по k:")
+    print("\ndistribution of delta_c = A(k) over k:")
     for v in sorted(dist):
-        print(f"   δ={v:3d}: {dist[v]} значений k")
-    print(f"\nмакс A(k) = {max(dist)} (k=1, т.е. c=g) — согласуется с теоремой 2^7-1")
+        print(f"   delta={v:3d}: {dist[v]} values of k")
+    print(f"\nmax A(k) = {max(dist)} (k=1, i.e. c=g) — matches the theorem 2^7-1")
 
     os.makedirs("results", exist_ok=True)
     with open(os.path.join("results", "log_spectrum.csv"), "w", encoding="utf-8") as f:
         f.write("k,c_hex,delta_c,A_k\n")
         for k, c, dk, ak in rows:
             f.write(f"{k},{c:02X},{dk},{ak}\n")
-    print("[сохранено в results/log_spectrum.csv]")
+    print("[saved to results/log_spectrum.csv]")
 
 
 def pow_g(fmul, g, e):

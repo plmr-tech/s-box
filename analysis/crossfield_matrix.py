@@ -1,12 +1,13 @@
-"""Контролируемый эксперимент: взрыв extended-differential ⟺ несоответствие полей.
+"""Controlled experiment: the extended-differential explosion and the field.
 
-Гипотеза: максимум δ_c у S-box мал, когда умножение c·x считается в ТОМ ЖЕ поле,
-где живёт скрытая структура S-box, и велик при несоответствии полей.
+We compute max_c delta_c for each S-box in several multiplication fields, for two
+independently designed S-boxes:
+  - Kuznyechik pi  — hidden field 0x11D (TKlog), cipher field 0x1C3;
+  - BelT H         — hidden field 0x163 (exponential).
 
-Проверяем на двух независимо спроектированных S-box:
-  - π «Кузнечика»  — скрытое поле 0x11D (TKlog), поле шифра 0x1C3;
-  - H BelT         — скрытое поле 0x163 (экспонента).
-Считаем max_c δ_c для каждого S-box в нескольких полях умножения.
+The result (see docs/log_vs_exp_finding.md) is that pi (logarithmic) is large in
+every field, with its own hidden field the largest, while H (exponential) stays
+flat everywhere — the operative property is log vs exp, not the field itself.
 """
 import os
 import sys
@@ -22,12 +23,12 @@ from dilithium.belt_sbox import H      # noqa: E402
 
 N = 256
 
-# неприводимые многочлены-кандидаты (младшие 9 бит), подписи
+# candidate irreducible polynomials (low 9 bits), with labels
 FIELDS = {
     0x11B: "0x11B (AES)",
-    0x11D: "0x11D (скрытое поле π)",
-    0x163: "0x163 (скрытое поле H BelT)",
-    0x1C3: "0x1C3 (поле шифра Кузнечик)",
+    0x11D: "0x11D (pi hidden field)",
+    0x163: "0x163 (BelT H hidden field)",
+    0x1C3: "0x1C3 (Kuznyechik cipher field)",
 }
 
 
@@ -49,7 +50,7 @@ def max_delta_c(S, mod):
     Sm = bytes(S)
     fmul = make_mul(mod)
     overall = 0
-    for c in range(2, N):              # c=1 — обычная DDT, пропускаем
+    for c in range(2, N):              # c=1 is the ordinary DDT, skip
         cx = [fmul(c, x) for x in range(N)]
         best = 0
         for a in range(N):
@@ -65,12 +66,12 @@ def max_delta_c(S, mod):
 
 
 def main():
-    print("max_c δ_c (c=2..255) для каждого S-box в разных полях умножения")
+    print("max_c delta_c (c=2..255) for each S-box in different multiplication fields")
     print("=" * 70)
-    sboxes = [("π Кузнечик (скрытое 0x11D)", list(PI), 0x11D),
-              ("H BelT      (скрытое 0x163)", list(H), 0x163)]
+    sboxes = [("pi Kuznyechik (hidden 0x11D)", list(PI), 0x11D),
+              ("H BelT        (hidden 0x163)", list(H), 0x163)]
 
-    header = "S-box \\ поле".ljust(30) + "".join(
+    header = "S-box \\ field".ljust(30) + "".join(
         f"{FIELDS[m].split()[0]:>8}" for m in FIELDS)
     print(header)
     results = {}
@@ -82,21 +83,21 @@ def main():
             mark = "*" if mod == hidden else " "
             row += f"{str(v)+mark:>8}"
         print(row)
-    print("\n(* = собственное скрытое поле данного S-box)")
+    print("\n(* = the S-box's own hidden field)")
 
-    print("\nИнтерпретация:")
+    print("\nInterpretation:")
     for name, S, hidden in sboxes:
         own = results[(name, hidden)]
         others = [results[(name, m)] for m in FIELDS if m != hidden]
-        print(f"  {name.strip()}: в своём поле max δ_c = {own}, "
-              f"в чужих полях = {others}")
+        print(f"  {name.strip()}: own field max delta_c = {own}, "
+              f"other fields = {others}")
 
     path = os.path.join(os.path.dirname(__file__), "..", "results",
                         "crossfield_matrix.txt")
     with open(path, "w", encoding="utf-8") as f:
         for (name, mod), v in results.items():
             f.write(f"{name} | field 0x{mod:X} | max_delta_c={v}\n")
-    print(f"\n[сохранено в results/crossfield_matrix.txt]")
+    print(f"\n[saved to results/crossfield_matrix.txt]")
 
 
 if __name__ == "__main__":

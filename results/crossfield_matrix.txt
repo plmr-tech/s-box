@@ -1,8 +1,8 @@
-π Кузнечик (скрытое 0x11D) | field 0x11B | max_delta_c=64
-π Кузнечик (скрытое 0x11D) | field 0x11D | max_delta_c=120
-π Кузнечик (скрытое 0x11D) | field 0x163 | max_delta_c=64
-π Кузнечик (скрытое 0x11D) | field 0x1C3 | max_delta_c=64
-H BelT      (скрытое 0x163) | field 0x11B | max_delta_c=10
-H BelT      (скрытое 0x163) | field 0x11D | max_delta_c=9
-H BelT      (скрытое 0x163) | field 0x163 | max_delta_c=9
-H BelT      (скрытое 0x163) | field 0x1C3 | max_delta_c=10
+pi Kuznyechik (hidden 0x11D) | field 0x11B | max_delta_c=64
+pi Kuznyechik (hidden 0x11D) | field 0x11D | max_delta_c=120
+pi Kuznyechik (hidden 0x11D) | field 0x163 | max_delta_c=64
+pi Kuznyechik (hidden 0x11D) | field 0x1C3 | max_delta_c=64
+H BelT        (hidden 0x163) | field 0x11B | max_delta_c=10
+H BelT        (hidden 0x163) | field 0x11D | max_delta_c=9
+H BelT        (hidden 0x163) | field 0x163 | max_delta_c=9
+H BelT        (hidden 0x163) | field 0x1C3 | max_delta_c=10

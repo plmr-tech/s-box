@@ -1,4 +1,4 @@
-"""Тесты для BelT: воспроизведение H и log-vs-exp разделение."""
+"""Tests for BelT: reconstruction of H and the log-vs-exp separation."""
 import os
 import sys
 
@@ -15,26 +15,23 @@ def test_belt_sbox_is_permutation():
 
 
 def test_belt_exp_reconstruction():
-    """H BelT строится из экспоненты в поле 0x163 бит в бит."""
+    """BelT H is built from an exponential in field 0x163, bit for bit."""
     assert belt_H() == list(H)
 
 
 def test_log_explodes_exp_flat():
-    """В поле 0x11D: log-S-box имеет δ_c=127, exp-S-box остаётся низким."""
+    """In field 0x11D: the log S-box has delta_c=127, the exp S-box stays low."""
     exp, log = log_exp_tables(0x11D, 0x02)
     de, _ = max_delta_c(exp, 0x11D)
     dl, al = max_delta_c(log, 0x11D)
-    assert de <= 12, f"exp δ_c неожиданно велико: {de}"
-    assert dl == 127, f"log δ_c ожидали 127, получили {dl}"
-    assert al[0] == 0x02, "взрыв должен быть при c=g (образующий)"
-
-
+    assert de <= 12, f"exp delta_c unexpectedly large: {de}"
+    assert dl == 127, f"expected log delta_c 127, got {dl}"
+    assert al[0] == 0x02, "the explosion must be at c=g (the generator)"
 
 
 def test_log_proposition_lower_bound():
-    """∇_g(0,1) = 2^{n-1}-1 для чистого лога (n=8 -> 127), при c=g, a=0, b=1."""
+    """nabla_g(0,1) = 2^{n-1}-1 for the pure log (n=8 -> 127), at c=g, a=0, b=1."""
     exp, log = log_exp_tables(0x11D, 0x02)
-    # c=g=2, a=0: считаем ∇
     def fmul(a, b, mod=0x11D):
         r = 0
         while b:
@@ -54,4 +51,4 @@ if __name__ == "__main__":
         if name.startswith("test_") and callable(fn):
             fn()
             print(f"OK  {name}")
-    print("BelT и log-vs-exp тесты пройдены.")
+    print("BelT and log-vs-exp tests pass.")

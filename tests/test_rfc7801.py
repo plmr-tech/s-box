@@ -1,7 +1,7 @@
-"""Проверка реализации «Кузнечика» по контрольным примерам RFC 7801.
+"""Verify the Kuznyechik implementation against the RFC 7801 test vectors.
 
-Все значения взяты дословно из разделов 5.1–5.6 RFC 7801. Если хоть один тест
-падает — реализация неверна; это и есть критерий готовности этапа 1.
+All values are taken verbatim from sections 5.1-5.6 of RFC 7801. If any test
+fails the implementation is wrong; this is the acceptance criterion for Stage 1.
 """
 import os
 import sys
@@ -18,7 +18,7 @@ def h(s: str) -> bytes:
     return bytes.fromhex(s)
 
 
-# --- §5.1 преобразование S ---------------------------------------------------
+# --- 5.1 the S transform -----------------------------------------------------
 
 def test_s_transform():
     steps = [
@@ -31,7 +31,7 @@ def test_s_transform():
         assert s_transform(h(src)).hex() == dst
 
 
-# --- §5.2 преобразование R ---------------------------------------------------
+# --- 5.2 the R transform -----------------------------------------------------
 
 def test_r_transform():
     steps = [
@@ -44,7 +44,7 @@ def test_r_transform():
         assert r_transform(h(src)).hex() == dst
 
 
-# --- §5.3 преобразование L ---------------------------------------------------
+# --- 5.3 the L transform -----------------------------------------------------
 
 def test_l_transform():
     steps = [
@@ -57,7 +57,7 @@ def test_l_transform():
         assert l_transform(h(src)).hex() == dst
 
 
-# --- §5.4 развёртка ключа ----------------------------------------------------
+# --- 5.4 the key schedule ----------------------------------------------------
 
 KEY = "8899aabbccddeeff0011223344556677fedcba98765432100123456789abcdef"
 
@@ -80,7 +80,7 @@ def test_key_schedule():
     assert [k.hex() for k in rk] == EXPECTED_ROUND_KEYS
 
 
-# --- §5.5 / §5.6 шифрование и расшифрование -----------------------------------
+# --- 5.5 / 5.6 encryption and decryption -------------------------------------
 
 PLAINTEXT = "1122334455667700ffeeddccbbaa9988"
 CIPHERTEXT = "7f679d90bebc24305a468d42b9d4edcd"
@@ -109,4 +109,4 @@ if __name__ == "__main__":
         if name.startswith("test_") and callable(fn):
             fn()
             print(f"OK  {name}")
-    print("Все контрольные примеры RFC 7801 пройдены.")
+    print("All RFC 7801 test vectors pass.")

@@ -1,16 +1,16 @@
-"""Решающий тест механизма: log-S-box взрывается по extended-differential, exp — нет.
+"""Decisive test of the mechanism: log S-boxes explode under the extended
+differential, exponential ones do not.
 
-Гипотеза (возникла из данных crossfield_matrix): огромная extended-differential
-равномерность δ_c — свойство ЛОГАРИФМИЧЕСКИХ S-box (как π «Кузнечика»/Streebog
-через TKlog), а не экспоненциальных (как H BelT). Причина: log превращает
-умножение входа c·x в сложение показателей, и множительный differential
-резонирует со структурой; exp так не делает (вход — целочисленный показатель).
+Hypothesis (from the crossfield_matrix data): a huge extended-differential
+uniformity delta_c is a property of LOGARITHMIC S-boxes (like Kuznyechik/Streebog
+pi via TKlog), not exponential ones (like the BelT H). Reason: log turns input
+multiplication c*x into addition of exponents, and the multiplicative differential
+resonates with the structure; exp does not (the input is an integer exponent).
 
-Проверяем на ЧИСТЫХ конструкциях в одном поле, без линейных обёрток:
+We test on PURE constructions in a single field, without linear wrappers:
   E(x) = g^x  (exp),   L(x) = log_g(x)  (log),   E(0)=L(0)=0.
-Если max_c δ_c(L) ≫ max_c δ_c(E) — механизм изолирован.
+If max_c delta_c(L) >> max_c delta_c(E), the mechanism is isolated.
 """
-import os
 import sys
 
 try:
@@ -44,7 +44,7 @@ def log_exp_tables(mod, g=0x02):
     for e in range(255):
         seen[v] = e
         v = fmul(v, g)
-    assert len(seen) == 255, f"g=0x{g:02X} не образующий поля 0x{mod:X}"
+    assert len(seen) == 255, f"g=0x{g:02X} is not a generator of field 0x{mod:X}"
     for x in range(1, 256):
         exp[x] = pow_g(fmul, g, x)
         log[x] = seen[x]
@@ -89,10 +89,9 @@ def ddt_uniformity(S):
 
 
 def main():
-    print("Чистые log/exp S-box: extended-differential vs обычная DDT")
+    print("Pure log/exp S-boxes: extended differential vs ordinary DDT")
     print("=" * 66)
     for mod in (0x11D, 0x163, 0x11B):
-        # выберем образующий: 0x02 для 0x11D/0x11B; для 0x163 тоже проверим
         g = 0x02
         try:
             exp, log = log_exp_tables(mod, g)
@@ -101,15 +100,15 @@ def main():
             exp, log = log_exp_tables(mod, g)
         de, ae = max_delta_c(exp, mod)
         dl, al = max_delta_c(log, mod)
-        print(f"\nполе 0x{mod:X}, образующий g=0x{g:02X}:")
-        print(f"  EXP  E(x)=g^x : обычная DDT={ddt_uniformity(exp):3d}, "
-              f"max_c δ_c = {de:3d}")
-        print(f"  LOG  L(x)=logₘ x: обычная DDT={ddt_uniformity(log):3d}, "
-              f"max_c δ_c = {dl:3d}   (при c=0x{al[0]:02X})")
+        print(f"\nfield 0x{mod:X}, generator g=0x{g:02X}:")
+        print(f"  EXP  E(x)=g^x : ordinary DDT={ddt_uniformity(exp):3d}, "
+              f"max_c delta_c = {de:3d}")
+        print(f"  LOG  L(x)=log x: ordinary DDT={ddt_uniformity(log):3d}, "
+              f"max_c delta_c = {dl:3d}   (at c=0x{al[0]:02X})")
 
-    print("\nВывод: если у LOG max_c δ_c радикально больше, чем у EXP, —")
-    print("механизм подтверждён: extended-differential бьёт по логарифмическим")
-    print("S-box. π Кузнечика — логарифмический, H BelT — экспоненциальный.")
+    print("\nConclusion: if LOG's max_c delta_c is far larger than EXP's, the")
+    print("mechanism is confirmed: the extended differential hits logarithmic")
+    print("S-boxes. Kuznyechik pi is logarithmic, BelT H is exponential.")
 
 
 if __name__ == "__main__":

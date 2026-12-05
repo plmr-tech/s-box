@@ -1,11 +1,11 @@
-"""Таблица нелинейной замены π шифра «Кузнечик» и обратная к ней.
+"""The Kuznyechik nonlinear substitution table pi and its inverse.
 
-Значения взяты из RFC 7801, раздел 4.1 (массивы Pi' и Pi^(-1)'). Это та самая
-подстановка, чью «псевдослучайность» заявляли разработчики и чью скрытую
-структуру вскрыли Бирюков–Перрен–Удовенко (см. papers/).
+Values are taken from RFC 7801, section 4.1 (arrays Pi' and Pi^(-1)'). This is
+the very substitution whose "pseudo-randomness" the designers claimed and whose
+hidden structure was recovered by Biryukov-Perrin-Udovenko (see SOURCES.md).
 """
 
-# Pi' : прямая подстановка, PI[x] = π(x), x = 0..255.
+# Pi' : forward substitution, PI[x] = pi(x), x = 0..255.
 PI = (
     252, 238, 221,  17, 207, 110,  49,  22, 251, 196, 250, 218,  35, 197,   4,  77,
     233, 119, 240, 219, 147,  46, 153, 186,  23,  54, 241, 187,  20, 205,  95, 193,
@@ -25,7 +25,7 @@ PI = (
      89, 166, 116, 210, 230, 244, 180, 192, 209, 102, 175, 194,  57,  75,  99, 182,
 )
 
-# Pi^(-1)' : обратная подстановка, PI_INV[π(x)] = x.
+# Pi^(-1)' : inverse substitution, PI_INV[pi(x)] = x.
 PI_INV = (
     165,  45,  50, 143,  14,  48,  56, 192,  84, 230, 158,  57,  85, 126,  82, 145,
     100,   3,  87,  90,  28,  96,   7,  24,  33, 114, 168, 209,  41, 198, 164,  63,
@@ -46,5 +46,5 @@ PI_INV = (
 )
 
 assert len(PI) == 256 and len(PI_INV) == 256
-assert sorted(PI) == list(range(256)), "PI не является перестановкой"
-assert all(PI_INV[PI[x]] == x for x in range(256)), "PI_INV не обратна PI"
+assert sorted(PI) == list(range(256)), "PI is not a permutation"
+assert all(PI_INV[PI[x]] == x for x in range(256)), "PI_INV is not the inverse of PI"

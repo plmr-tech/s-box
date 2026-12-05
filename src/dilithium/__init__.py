@@ -1,4 +1,4 @@
-"""Реализация блочного шифра «Кузнечик» (ГОСТ Р 34.12-2015)."""
+"""Implementation of the Kuznyechik block cipher (GOST R 34.12-2015)."""
 
 from .kuznyechik import (
     encrypt_block,

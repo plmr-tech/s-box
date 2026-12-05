@@ -1,14 +1,13 @@
-"""Структура спектра δ_c: проверка двух гипотез.
+"""Structure of the delta_c spectrum: two hypotheses.
 
-H1 (симметрия инверсии): δ_c = δ_{c^{-1}} для всех c, где c^{-1} — обратный в
-    поле шифра 0x1C3. Статья намекает («tables related by inversion»), но полной
-    проверки по всему спектру не приводит. Проверяем численно все 255 значений.
+H1 (inversion symmetry): delta_c = delta_{c^{-1}} for all c, where c^{-1} is the
+    inverse in the cipher field 0x1C3. The paper hints at it ("tables related by
+    inversion") but gives no full-spectrum check. We verify all 255 values.
 
-H2 (улучшающие множители): существуют c с δ_c < 8 (ниже обычной равномерности).
-    Находим их и смотрим, есть ли у них описание.
+H2 (improving multipliers): there exist c with delta_c < 8 (below the ordinary
+    uniformity). We find them and check whether they have a description.
 
-Опираемся на спектр из cdiff_spectrum.py (пересчитываем тут же, чтобы файл был
-самодостаточным).
+Relies on the spectrum (recomputed here so the file is self-contained).
 """
 import os
 import sys
@@ -21,7 +20,7 @@ except Exception:
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 sys.path.insert(0, os.path.dirname(__file__))
 from dilithium.sbox import PI          # noqa: E402
-from dilithium.gf import gf_mul        # поле шифра 0x1C3
+from dilithium.gf import gf_mul        # cipher field 0x1C3
 from tklog_reproduce import LOG as LOG_HIDDEN, EXP as EXP_HIDDEN  # noqa: E402
 
 N = 256
@@ -44,16 +43,16 @@ def delta_c(c: int) -> int:
 
 
 def cipher_inverse_table():
-    """Обратные элементы в поле шифра 0x1C3 через лог-таблицу этого поля."""
+    """Inverses in the cipher field 0x1C3 via that field's log table."""
     exp = [0] * 255
     log = [None] * 256
     v = 1
     for e in range(255):
         exp[e] = v
         log[v] = e
-        v = gf_mul(v, 0x02)        # 0x02 — образующий поля 0x1C3? проверим
+        v = gf_mul(v, 0x02)        # is 0x02 a generator of field 0x1C3? check
     assert v == 1 and all(log[k] is not None for k in range(1, 256)), \
-        "0x02 не образующий поля 0x1C3"
+        "0x02 is not a generator of field 0x1C3"
     inv = [0] * N
     for c in range(1, N):
         inv[c] = exp[(255 - log[c]) % 255]
@@ -62,50 +61,49 @@ def cipher_inverse_table():
 
 def main():
     print("=" * 70)
-    print("Структура спектра δ_c S-box π «Кузнечика»")
+    print("Structure of the delta_c spectrum of the Kuznyechik S-box pi")
     print("=" * 70)
 
     spectrum = {c: delta_c(c) for c in range(1, N)}
     inv, clog, cexp = cipher_inverse_table()
 
-    # --- H1: симметрия инверсии ---
-    print("\n[H1] Проверка δ_c = δ_{c^{-1}} в поле шифра 0x1C3 (все c):")
+    # --- H1: inversion symmetry ---
+    print("\n[H1] Checking delta_c = delta_{c^{-1}} in the cipher field 0x1C3 (all c):")
     violations = []
     for c in range(1, N):
         ci = inv[c]
         if spectrum[c] != spectrum[ci]:
             violations.append((c, ci, spectrum[c], spectrum[ci]))
     if not violations:
-        print("    ВЫПОЛНЯЕТСЯ ТОЧНО для всех 255 значений c.")
-        print("    Значит спектр полностью определяется классами {c, c^{-1}},")
-        print("    и самосопряжённые c (c=c^{-1}) особые. Проверим их:")
+        print("    HOLDS EXACTLY for all 255 values of c.")
+        print("    So the spectrum is fully determined by the classes {c, c^{-1}},")
+        print("    and the self-inverse c (c=c^{-1}) are special. Let's check them:")
         selfinv = [c for c in range(1, N) if inv[c] == c]
-        print(f"    самообратные c (c^2=1): {[f'0x{c:02X}' for c in selfinv]} "
-              f"-> δ_c = {[spectrum[c] for c in selfinv]}")
+        print(f"    self-inverse c (c^2=1): {[f'0x{c:02X}' for c in selfinv]} "
+              f"-> delta_c = {[spectrum[c] for c in selfinv]}")
     else:
-        print(f"    НАРУШАЕТСЯ в {len(violations)} случаях (первые 5):")
+        print(f"    VIOLATED in {len(violations)} cases (first 5):")
         for c, ci, d, di in violations[:5]:
-            print(f"      c=0x{c:02X} (δ={d}) vs c^-1=0x{ci:02X} (δ={di})")
+            print(f"      c=0x{c:02X} (d={d}) vs c^-1=0x{ci:02X} (d={di})")
 
-    # --- H2: улучшающие множители δ_c < 8 ---
-    print("\n[H2] Множители c с δ_c < 8 (лучше обычной равномерности):")
+    # --- H2: improving multipliers delta_c < 8 ---
+    print("\n[H2] Multipliers c with delta_c < 8 (better than the ordinary uniformity):")
     below = sorted([c for c in range(1, N) if spectrum[c] < 8])
     for c in below:
-        print(f"    c=0x{c:02X}: δ_c={spectrum[c]}  "
+        print(f"    c=0x{c:02X}: delta_c={spectrum[c]}  "
               f"log_0x1C3(c)={clog[c]}  log_0x11D(c)={LOG_HIDDEN[c]}  "
               f"c^-1=0x{inv[c]:02X}")
-    print(f"    всего таких c: {len(below)}")
+    print(f"    total such c: {len(below)}")
 
-    # --- экстремальные классы и их логи в ОБОИХ полях ---
-    print("\n[доп] Экстремальные c (δ_c >= 13) — логи в обоих полях:")
+    # --- extremal classes and their logs in BOTH fields ---
+    print("\n[extra] Extremal c (delta_c >= 13) — logs in both fields:")
     extreme = sorted([c for c in range(1, N) if spectrum[c] >= 13],
                      key=lambda c: -spectrum[c])
-    print("    c      δ_c   log(0x1C3)  log(0x11D)   c^-1")
+    print("    c      delta_c   log(0x1C3)  log(0x11D)   c^-1")
     for c in extreme:
         print(f"    0x{c:02X}  {spectrum[c]:4d}   {clog[c]:9d}  {LOG_HIDDEN[c]:9d}"
               f"     0x{inv[c]:02X}")
 
-    # сохранить
     path = os.path.join(os.path.dirname(__file__), "..", "results",
                         "cdiff_structure.txt")
     with open(path, "w", encoding="utf-8") as f:
@@ -114,7 +112,7 @@ def main():
         f.write("c_hex delta log_cipher log_hidden inv\n")
         for c in range(1, N):
             f.write(f"{c:02X} {spectrum[c]} {clog[c]} {LOG_HIDDEN[c]} {inv[c]:02X}\n")
-    print(f"\n[сохранено в results/cdiff_structure.txt]")
+    print(f"\n[saved to results/cdiff_structure.txt]")
 
 
 if __name__ == "__main__":

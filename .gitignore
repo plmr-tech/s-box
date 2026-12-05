@@ -10,17 +10,15 @@ venv/
 Thumbs.db
 .DS_Store
 
-# большие бинарники держим отдельно; PDF оставляем в репозитории намеренно
-# (первоисточники нужны под рукой), но результаты-выгрузки можно не коммитить:
+# scratch / temporary result dumps
 results/*.tmp
-RFC7801_Kuznyechik.html
 
-# скрэтч загрузок
+# download scratch
 *.html
 probe.txt
 *tree.txt
 
-# чужие материалы не перезаливаем (копирайт) — см. SOURCES.md
+# third-party material is not redistributed (copyright) — see SOURCES.md
 *.pdf
 papers/
 refs/

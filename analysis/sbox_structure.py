@@ -1,18 +1,18 @@
-"""Численный анализ S-box π шифра «Кузнечик».
+"""Numerical analysis of the Kuznyechik S-box pi.
 
-Считаем базовые криптографические показатели подстановки π и сравниваем их с
-типичной случайной биекцией 8->8. Цель — воспроизвести мотивацию работ
-Бирюкова–Перрена–Удовенко и Перрена: показать, что π ведёт себя не как
-случайная перестановка, а значит, в ней есть структура.
+We compute the basic cryptographic metrics of pi and compare them with a typical
+random bijection 8->8. The point is to reproduce the motivation of the
+Biryukov-Perrin-Udovenko and Perrin work: to show that pi does not behave like a
+random permutation, hence it has structure.
 
-Все числа печатаются и сохраняются в results/sbox_metrics.txt. Ничего не
-«подгоняем»: что посчиталось, то и докладываем.
+All numbers are printed and saved to results/sbox_metrics.txt. Nothing is tuned:
+whatever is computed is reported.
 """
 import os
 import random
 import sys
 
-try:                                   # на Windows консоль по умолчанию cp1251
+try:                                   # on Windows the console is cp1251 by default
     sys.stdout.reconfigure(encoding="utf-8")
 except Exception:
     pass
@@ -24,10 +24,10 @@ N = 256
 
 
 def ddt_max(sbox) -> int:
-    """Дифференциальная равномерность: max по (a!=0,b) числа x с S(x)^S(x^a)=b.
+    """Differential uniformity: max over (a!=0,b) of #{x: S(x)^S(x^a)=b}.
 
-    Чем меньше — тем лучше шифр сопротивляется дифференциальному криптоанализу.
-    Идеал для 8-бит (AES) = 4; у случайной перестановки обычно заметно больше.
+    Lower is better against differential cryptanalysis. The ideal for 8-bit (AES)
+    is 4; a random permutation is usually noticeably higher.
     """
     best = 0
     for a in range(1, N):
@@ -41,16 +41,13 @@ def ddt_max(sbox) -> int:
 
 
 def linearity(sbox) -> int:
-    """Линейность: max по ненулевым маскам (a,b) модуля корреляции Уолша.
+    """Linearity: max over nonzero masks (a,b) of the Walsh correlation modulus.
 
-    linearity = max |#{x: a·x = b·S(x)} - 128| * 2 (в терминах Уолш-спектра).
-    Меньше — лучше. У AES = 32.
+    Lower is better. AES is 32.
     """
     best = 0
     for b in range(1, N):
-        # преобразование Уолша–Адамара компоненты b·S(x)
         f = [1 - 2 * (bin(b & sbox[x]).count("1") & 1) for x in range(N)]
-        # полное WHT
         spec = f[:]
         length = 1
         while length < N:
@@ -66,12 +63,11 @@ def linearity(sbox) -> int:
 
 
 def algebraic_degree(sbox) -> int:
-    """Алгебраическая степень: макс степень АНФ по всем 255 компонентам b·S(x).
+    """Algebraic degree: max degree of the ANF over all 255 components b.S(x).
 
-    Низкая степень опасна (алгебраические атаки). У хорошей 8-бит S-box = 7.
+    A low degree is dangerous (algebraic attacks). A good 8-bit S-box is 7.
     """
     def anf_degree(truth):
-        # Мёбиус-преобразование -> АНФ; степень = макс вес индекса с коэф. 1
         a = truth[:]
         step = 1
         while step < N:
@@ -99,7 +95,7 @@ def is_involution(sbox):
 
 
 def random_baseline(trials: int, seed: int = 1954):
-    """Распределение дифф. равномерности и линейности у случайных перестановок."""
+    """Distribution of differential uniformity and linearity over random permutations."""
     rng = random.Random(seed)
     du, lin = [], []
     for _ in range(trials):
@@ -118,7 +114,7 @@ def main():
         out.append(s)
 
     log("=" * 64)
-    log("Анализ S-box π шифра «Кузнечик» (ГОСТ Р 34.12-2015)")
+    log("Analysis of the Kuznyechik S-box pi (GOST R 34.12-2015)")
     log("=" * 64)
 
     du = ddt_max(PI)
@@ -126,33 +122,33 @@ def main():
     deg = algebraic_degree(PI)
     fps = fixed_points(PI)
 
-    log("\nПоказатели π:")
-    log(f"  дифференциальная равномерность (DDT max) : {du}")
-    log(f"  линейность (Walsh max)                   : {lin}")
-    log(f"  алгебраическая степень                   : {deg}")
-    log(f"  неподвижные точки π(x)=x                 : "
+    log("\nMetrics of pi:")
+    log(f"  differential uniformity (DDT max) : {du}")
+    log(f"  linearity (Walsh max)             : {lin}")
+    log(f"  algebraic degree                  : {deg}")
+    log(f"  fixed points pi(x)=x              : "
         f"{len(fps)} {fps if fps else ''}")
-    log(f"  является инволюцией                       : {is_involution(PI)}")
+    log(f"  is an involution                  : {is_involution(PI)}")
 
-    log("\nДля сравнения — эталонная S-box AES (известные значения):")
-    log("  дифф. равномерность 4, линейность 32, степень 7")
+    log("\nFor comparison — the AES S-box (known values):")
+    log("  differential uniformity 4, linearity 32, degree 7")
 
     trials = 300
-    log(f"\nСлучайные перестановки 8->8 (выборка {trials}, seed=1954):")
+    log(f"\nRandom permutations 8->8 (sample {trials}, seed=1954):")
     rdu, rlin = random_baseline(trials)
-    log(f"  дифф. равномерность: min={min(rdu)} среднее={sum(rdu)/trials:.1f} "
+    log(f"  differential uniformity: min={min(rdu)} mean={sum(rdu)/trials:.1f} "
         f"max={max(rdu)}")
-    log(f"  линейность        : min={min(rlin)} среднее={sum(rlin)/trials:.1f} "
+    log(f"  linearity              : min={min(rlin)} mean={sum(rlin)/trials:.1f} "
         f"max={max(rlin)}")
     worse_du = sum(1 for v in rdu if v <= du)
-    log(f"  случайных с дифф. равномерностью <= {du}: {worse_du}/{trials}")
+    log(f"  randoms with differential uniformity <= {du}: {worse_du}/{trials}")
 
-    log("\nВывод (численный, без интерпретации структуры):")
-    log("  π не является инволюцией и имеет полную степень — это нормально.")
-    log("  Ключевой момент работ Перрена — не сами эти числа, а то, что π")
-    log("  точно воспроизводится короткой алгебраической конструкцией (TKlog),")
-    log("  чего у честно случайной перестановки быть не может. Воспроизведение")
-    log("  самой конструкции — следующий шаг (см. PLAN.md, этап 2, пункт 2).")
+    log("\nConclusion (numeric, without interpreting the structure):")
+    log("  pi is not an involution and has full degree — that is normal.")
+    log("  The key point of Perrin's work is not these numbers themselves but")
+    log("  that pi is reproduced exactly by a short algebraic construction (TKlog),")
+    log("  which a genuinely random permutation cannot have. Reproducing the")
+    log("  construction itself is the next step (see PLAN.md, Stage 2).")
 
     os.makedirs(os.path.join(os.path.dirname(__file__), "..", "results"),
                 exist_ok=True)
@@ -160,7 +156,7 @@ def main():
                         "sbox_metrics.txt")
     with open(path, "w", encoding="utf-8") as f:
         f.write("\n".join(out) + "\n")
-    print(f"\n[сохранено в results/sbox_metrics.txt]")
+    print(f"\n[saved to results/sbox_metrics.txt]")
 
 
 if __name__ == "__main__":

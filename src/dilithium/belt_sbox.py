@@ -1,7 +1,8 @@
-"""S-box H шифра BelT (СТБ 34.101.31).
+"""The BelT S-box H (STB 34.101.31).
 
-Сверено по двум независимым реализациям (Daeinar/belt C и li0ard/belt TS) —
-таблицы байт в байт идентичны. H — перестановка 0..255."""
+Cross-checked against two independent implementations (Daeinar/belt C and
+li0ard/belt TS) — the tables are byte-for-byte identical. H is a permutation of
+0..255."""
 
 H = (
     177, 148, 186, 200, 10, 8, 245, 59, 54, 109, 0, 142, 88, 74, 93, 228,
@@ -22,5 +23,5 @@ H = (
     212, 239, 217, 180, 58, 98, 40, 117, 145, 20, 16, 234, 119, 108, 218, 29,
 )
 
-assert len(H) == 256 and sorted(H) == list(range(256)), 'H не перестановка'
+assert len(H) == 256 and sorted(H) == list(range(256)), 'H is not a permutation'
 H_INV = tuple(H.index(y) for y in range(256))

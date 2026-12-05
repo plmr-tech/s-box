@@ -1,4 +1,4 @@
-"""Проверка: TKlog-конструкция воспроизводит π бит в бит."""
+"""Check: the TKlog construction reproduces pi bit for bit."""
 import os
 import sys
 
@@ -10,9 +10,9 @@ from tklog_reproduce import tklog_pi   # noqa: E402
 
 
 def test_tklog_reconstructs_pi():
-    assert tklog_pi() == list(PI), "TKlog-конструкция не совпала с π"
+    assert tklog_pi() == list(PI), "the TKlog construction did not match pi"
 
 
 if __name__ == "__main__":
     test_tklog_reconstructs_pi()
-    print("OK  TKlog воспроизводит π бит в бит")
+    print("OK  TKlog reproduces pi bit for bit")

@@ -8,29 +8,29 @@ on:
 
 jobs:
   tests:
-    name: Тесты (воспроизводимость и теоремы)
+    name: Tests (reproducibility and theorems)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Установить pytest
+      - name: Install pytest
         run: pip install pytest
-      - name: Прогнать тесты
+      - name: Run tests
         run: pytest -q tests/
 
   paper:
-    name: Сборка препринта (PDF)
+    name: Build preprint (PDF)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Скомпилировать paper/main.tex
+      - name: Compile paper/main.tex
         uses: xu-cheng/latex-action@v3
         with:
           root_file: main.tex
           working_directory: paper
-      - name: Выложить PDF как артефакт
+      - name: Upload the PDF as an artifact
         uses: actions/upload-artifact@v4
         with:
           name: preprint

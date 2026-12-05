@@ -1,25 +1,25 @@
 ================================================================
-Анализ S-box π шифра «Кузнечик» (ГОСТ Р 34.12-2015)
+Analysis of the Kuznyechik S-box pi (GOST R 34.12-2015)
 ================================================================
 
-Показатели π:
-  дифференциальная равномерность (DDT max) : 8
-  линейность (Walsh max)                   : 56
-  алгебраическая степень                   : 7
-  неподвижные точки π(x)=x                 : 0 
-  является инволюцией                       : False
+Metrics of pi:
+  differential uniformity (DDT max) : 8
+  linearity (Walsh max)             : 56
+  algebraic degree                  : 7
+  fixed points pi(x)=x              : 0 
+  is an involution                  : False
 
-Для сравнения — эталонная S-box AES (известные значения):
-  дифф. равномерность 4, линейность 32, степень 7
+For comparison — the AES S-box (known values):
+  differential uniformity 4, linearity 32, degree 7
 
-Случайные перестановки 8->8 (выборка 300, seed=1954):
-  дифф. равномерность: min=10 среднее=11.3 max=16
-  линейность        : min=64 среднее=71.1 max=96
-  случайных с дифф. равномерностью <= 8: 0/300
+Random permutations 8->8 (sample 300, seed=1954):
+  differential uniformity: min=10 mean=11.3 max=16
+  linearity              : min=64 mean=71.1 max=96
+  randoms with differential uniformity <= 8: 0/300
 
-Вывод (численный, без интерпретации структуры):
-  π не является инволюцией и имеет полную степень — это нормально.
-  Ключевой момент работ Перрена — не сами эти числа, а то, что π
-  точно воспроизводится короткой алгебраической конструкцией (TKlog),
-  чего у честно случайной перестановки быть не может. Воспроизведение
-  самой конструкции — следующий шаг (см. PLAN.md, этап 2, пункт 2).
+Conclusion (numeric, without interpreting the structure):
+  pi is not an involution and has full degree — that is normal.
+  The key point of Perrin's work is not these numbers themselves but
+  that pi is reproduced exactly by a short algebraic construction (TKlog),
+  which a genuinely random permutation cannot have. Reproducing the
+  construction itself is the next step (see PLAN.md, Stage 2).
