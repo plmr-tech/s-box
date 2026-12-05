@@ -5,7 +5,9 @@
 The extended differential of a **logarithmic** S-box is the differential of **modular addition**.
 
 So Kuznyechik `π` (log) is weak. 📉
+
 BelT `H` (exp) is immune. 🛡️
+
 Both look identical to ordinary differential cryptanalysis.
 
 ---
@@ -19,15 +21,21 @@ For `L(x) = log_g(x)`:
 ```
 
 🔹 Every value is `2ʲ` or `2ʲ − 1`. (Lipmaa–Moriai signature.)
+
 🔹 Max is `2ⁿ⁻¹ − 1`, exactly when `k` or `M − k` is a power of two.
+
 🔹 Proved by 3 symmetries — base case, rotation `A(2k)=A(k)`, inversion `A(k)=A(M−k)`.
 
 The log linearises input multiplication into addition. 🔁
+
 The exp does not. ❌
+
 That is the whole story.
 
 📄 Preprint: [`paper/main.tex`](paper/main.tex)
+
 📝 Write-ups: [`docs/log_vs_exp_finding.md`](docs/log_vs_exp_finding.md) · [`docs/closed_form_A.md`](docs/closed_form_A.md)
+
 🔎 Novelty check: [`docs/novelty_check.md`](docs/novelty_check.md)
 
 ---
@@ -35,11 +43,13 @@ That is the whole story.
 ## ⚖️ Honest scope
 
 The extended-differential tool and π's weakness are from Stănică–Dutta–Mandal (arXiv:2507.02181).
+
 The TKlog / exponential decompositions are from Perrin–Udovenko.
 
 Ours: the bridge to modular addition, the spectrum + maximum theorems, and the BelT counterexample.
 
 No cipher is broken here. 🙅
+
 BelT is immune; for Kuznyechik we only re-explain a known weakness.
 
 ---
@@ -47,7 +57,9 @@ BelT is immune; for Kuznyechik we only re-explain a known weakness.
 ## ✅ Verified foundation
 
 🔹 Kuznyechik (GOST R 34.12-2015) from scratch — passes every RFC 7801 vector.
+
 🔹 `π` and BelT `H` rebuilt from their algebraic cores, bit for bit.
+
 🔹 Full `δ_c` spectrum, the lemma `δ_c = δ_{c⁻¹}`, the log↔exp dichotomy.
 
 ---
@@ -75,6 +87,10 @@ paper/        the preprint
 
 Third-party standards, RFCs and papers are not redistributed — see [`SOURCES.md`](SOURCES.md).
 
+---
+
 ## 📜 License
 
-Code under [MIT](LICENSE). 🤖 Built with [Claude Code](https://claude.com/claude-code).
+Code under [MIT](LICENSE).
+
+🤖 Built with [Claude Code](https://claude.com/claude-code).
