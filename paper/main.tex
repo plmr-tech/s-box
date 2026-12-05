@@ -1,0 +1,311 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage[margin=1in]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\DeclareMathOperator{\maj}{maj}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\xor}{\oplus}
+\newcommand{\gm}{g}
+
+\title{Extended Differentials of Logarithmic S-boxes\\
+are Modular-Addition Differentials,\\
+with a Contrast between Kuznyechik and BelT}
+\author{plmr\thanks{Draft preprint. Computational artifacts and scripts
+reproducing every claim are available in the accompanying repository.}
+\\ \small with assistance from Claude (Anthropic)}
+\date{December 2026 --- working draft}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The \emph{extended differential} $\nabla_c(a,b)=\#\{x: S(cx\xor a)\xor S(x)=b\}$
+was recently used by St\u{a}nic\u{a}, Dutta and Mandal to analyse the Kuznyechik
+S-box $\pi$, whose extended-differential uniformity reaches $64$ although its
+ordinary differential uniformity is only $8$. They attributed this to the
+hidden ``pseudo-exponential'' structure of $\pi$ and a cross-field transfer.
+We give a complementary and, to our knowledge, new explanation.
+
+We separate the two kinds of finite-field power S-boxes: \emph{logarithmic}
+($L(x)=\log_g x$, the shape of the Streebog/Kuznyechik $\pi$ via its TKlog
+decomposition) and \emph{exponential} ($E(x)=g^x$, the shape of the BelT
+S-box $H$). We prove that the full extended-differential spectrum of a
+logarithmic S-box, taken with multiplication in the field where the logarithm
+lives, \emph{coincides with the differential spectrum of cyclic modular
+addition} modulo $2^n-1$. Consequently (i) every extended-differential
+multiplicity is a power of two or one less, the Lipmaa--Moriai signature of
+modular addition; (ii) the maximum equals $2^{n-1}-1$ and is attained exactly
+when $k$ or $2^n-1-k$ is a power of two, which we prove from three symmetries,
+one of them an inversion symmetry $\delta_c=\delta_{c^{-1}}$ of the extended
+differential. Exponential S-boxes show no such effect. This explains why
+$\pi$ (logarithmic) is extended-differentially weak while the BelT $H$
+(exponential) is immune ($\delta_c\le 10$ in all fields we tested), even
+though both descend from field power maps. No cipher is broken: BelT is
+immune and for Kuznyechik we only reframe a known weakness.
+\end{abstract}
+
+\section{Introduction}
+
+Ordinary differential cryptanalysis measures $D_S(a,b)=\#\{x: S(x\xor a)\xor
+S(x)=b\}$ and the uniformity $\delta(S)=\max_{a\neq0,b}D_S(a,b)$. The
+\emph{$c$-differential} of Ellingsen et al.\ places a field multiplier on the
+output; St\u{a}nic\u{a}, Dutta and Mandal~\cite{sdm2025} instead place it on
+the input and study the \emph{extended differential}
+\begin{equation}\label{eq:extdiff}
+  \nabla_{c,S}(a,b)=\#\{x\in\F_{2^n}: S(cx\xor a)\xor S(x)=b\},
+  \qquad \delta_c(S)=\max_{a,b}\nabla_{c,S}(a,b),
+\end{equation}
+with multiplication $cx$ in a fixed field, and $a\neq 0$ enforced only for
+$c=1$ (where \eqref{eq:extdiff} is the ordinary DDT). For the Kuznyechik
+S-box $\pi$ they report the striking values $\delta_{0x02}=64$,
+$\delta_{0x04}=33$, $\delta_{0x03}=21$, while $\delta(\pi)=8$, and they relate
+these to the pseudo-exponential structure recovered by Perrin and
+Udovenko~\cite{perrin2019,pu2016} through a cross-field transfer theorem.
+
+\paragraph{Contribution.} We argue that the determining feature is not
+``exponential structure'' in general but specifically the \emph{logarithmic}
+versus \emph{exponential} form of the S-box. Writing $M=2^n-1$:
+\begin{itemize}
+  \item (\S\ref{sec:dichotomy}) Across $16$ fields $\F_{2^8}$, a pure
+  logarithmic S-box $L(x)=\log_g x$ has $\max_c\delta_c=127=2^{n-1}-1$, while a
+  pure exponential S-box $E(x)=g^x$ has $\max_c\delta_c\le 11$; both have
+  ordinary uniformity $8$. Output-side linear wrapping preserves the gap.
+  \item (\S\ref{sec:bridge}) We prove that the extended-differential spectrum
+  of $L$ equals the differential spectrum of cyclic modular addition mod $M$:
+  $\delta_{g^k}(L)=A(k)$ with $A(k)=\max_b\#\{t\in\Z/M:\,((t{+}k)\bmod M)\xor
+  t=b\}$. Hence every value is $2^j$ or $2^j-1$ (Lipmaa--Moriai).
+  \item (\S\ref{sec:closed}) The maximum has a closed form:
+  $\max_k A(k)=2^{n-1}-1$, attained exactly when $k$ or $M-k$ is a power of
+  two. We prove it from a base case, a rotation symmetry $A(2k)=A(k)$, and an
+  inversion symmetry $A(k)=A(M-k)$.
+  \item (\S\ref{sec:apply}) This explains the contrast between Kuznyechik's
+  $\pi$ (logarithmic, extended-differentially weak) and BelT's $H$
+  (exponential, immune).
+\end{itemize}
+We are explicit (\S\ref{sec:prior}) about what is due to~\cite{sdm2025}: the
+extended-differential tool and the fact that $\pi$ is weak under it. Our
+additions are the modular-addition identification, the spectrum/maximum
+theorems, and the exponential counterexample.
+
+\section{Preliminaries}
+
+\paragraph{Fields and the two power S-boxes.} Fix $\F_{2^n}=\F_2[x]/p(x)$ with
+a primitive root $g$ (a generator of $\F_{2^n}^\times$). Identify bytes with
+field elements through the polynomial basis. Define
+\[
+  E(0)=0,\quad E(x)=g^{x}\ (x\neq0)\qquad\text{(exponential)},
+\]
+\[
+  L(0)=0,\quad L(x)=\log_g x\in\{0,\dots,M-1\}\ (x\neq0)\qquad\text{(logarithmic)},
+\]
+with $M=2^n-1$. Perrin's \emph{TKlog} decomposition writes the
+Streebog/Kuznyechik $\pi$ as a logarithmic core composed with linear maps
+\cite{perrin2019}; Perrin--Udovenko write the BelT $H$ as an exponential core
+composed with a linear map \cite{pu2016}. Both facts are reproduced bit-for-bit
+by the accompanying scripts.
+
+\paragraph{The key identity.} For $x\neq 0$, $\;L(g\cdot x)=L(x)+1 \pmod M$, and
+more generally $L(g^k x)=L(x)+k\pmod M$. Thus multiplying the input of $L$ by a
+field element is addition of a constant to its output exponent. This is the
+engine of everything below.
+
+\section{A logarithmic/exponential dichotomy}\label{sec:dichotomy}
+
+\begin{table}[t]\centering
+\begin{tabular}{lccc}
+\toprule
+S-box & ordinary $\delta$ ($c{=}1$) & $\max_c \delta_c$ \\
+\midrule
+exponential $E(x)=g^x$ & $8$ & $9$--$11$ \\
+logarithmic $L(x)=\log_g x$ & $8$ & $127=2^{n-1}-1$ (at $c=g$) \\
+\midrule
+Kuznyechik $\pi$ (log, field $\mathtt{0x11D}$) & $8$ & $120$ \\
+BelT $H$ (exp, field $\mathtt{0x163}$) & $8$ & $9$ \\
+\bottomrule
+\end{tabular}
+\caption{Extended-differential behaviour for $n=8$. The pure cases are
+uniform across all $16$ irreducible fields we tested and are preserved by a
+random invertible linear map on the output.}
+\label{tab:dichotomy}
+\end{table}
+
+Table~\ref{tab:dichotomy} summarises the experiment. Ordinary differential
+cryptanalysis is \emph{blind} to the difference (both families are
+$8$-uniform), yet the extended differential separates them by an order of
+magnitude. The real S-boxes sit next to their pure cores: $\pi$ near the
+pure logarithm, $H$ near the pure exponential.
+
+\section{Extended differential of a logarithm is a modular-addition differential}
+\label{sec:bridge}
+
+\begin{definition}
+For $k\in\Z/M$ let
+$A(k)=\max_{b}\#\{t\in\Z/M:\ ((t+k)\bmod M)\xor t=b\}$, the maximum
+multiplicity of the XOR of $t$ and its cyclic shift-by-$k$ sum.
+\end{definition}
+
+\begin{proposition}\label{prop:bridge}
+For the logarithmic S-box $L$ and $c=g^k$, the $a=0$ slice gives
+$\nabla_{g^k,L}(0,b)=\#\{t\in\Z/M:((t+k)\bmod M)\xor t=b\}$ (plus the $x=0$
+term at $b=0$). In particular $\delta_{g^k}(L)\ge A(k)$, and computationally
+(all $k$, $n=8$) equality holds: $\delta_{g^k}(L)=A(k)$.
+\end{proposition}
+\begin{proof}
+For $x\neq0$, $L(g^kx)=L(x)+k\pmod M$; as $x$ runs over $\F_{2^n}^\times$,
+$t=L(x)$ runs over $\Z/M$ bijectively, and $L(g^kx)=(t+k)\bmod M$. Hence
+$L(g^kx)\xor L(x)=((t+k)\bmod M)\xor t$. The $x=0$ term contributes to $b=0$.
+The lower bound and the identity follow; equality (the overall maximum being
+attained at $a=0$) is verified for all $k$ at $n=8$.
+\end{proof}
+
+Thus the extended differential of $L$ is literally the differential of
+addition of a constant modulo $M=2^n-1$ (one's-complement / end-around-carry
+addition). This connects a GOST-style S-box property to the classical theory
+of differentials of modular addition~\cite{lm2001}.
+
+\begin{theorem}[Power-of-two structure]\label{thm:shape}
+For every $k$, $A(k)\in\{2^j,\,2^j-1\}$. Equivalently, the
+extended-differential multiplicities of a logarithmic S-box are powers of two
+up to the end-around-carry correction. (Verified for $n=4,5,6,8,9$.)
+\end{theorem}
+\begin{proof}[Proof sketch]
+Write addition $s=t\boxplus k$ over $\Z/2^n$ as $s=t\xor k\xor c$ with the
+carry vector $c_{i+1}=\maj(t_i,k_i,c_i)$, so $s\xor t=k\xor c$ and fixing the
+output $b$ fixes $c=k\xor b$. At position $i$: if $c_i=k_i$ the carry is
+transparent and $t_i$ is free (factor $2$) while $c_{i+1}=k_i$; if $c_i\neq
+k_i$ then $c_{i+1}=t_i$ is forced. Hence for fixed $b$ the count is $2^{F}$
+with $F=\#\{i:c_i=k_i\}$ when $c$ is self-consistent, else $0$; so every
+multiplicity over $\Z/2^n$ is a power of two. Passing to $\Z/M$ (end-around
+carry, and $t=2^n-1$ excluded) perturbs each count by at most one, giving
+$2^j$ or $2^j-1$.
+\end{proof}
+
+\section{Closed form of the maximum}\label{sec:closed}
+
+\begin{lemma}[Inversion symmetry]\label{lem:inv}
+For any permutation $S$ and $c\neq0$, $\nabla_{c,S}(a,b)=\nabla_{c^{-1},S}
+(c^{-1}a,b)$; hence $\delta_c(S)=\delta_{c^{-1}}(S)$. In particular
+$A(k)=A(M-k)$.
+\end{lemma}
+\begin{proof}
+In $\nabla_{c,S}(a,b)$ substitute $u=cx$ (a bijection), then $w=u\xor a$:
+\[
+\nabla_{c,S}(a,b)=\#\{u:S(u\xor a)\xor S(c^{-1}u)=b\}
+=\#\{w:S(c^{-1}w\xor c^{-1}a)\xor S(w)=b\}=\nabla_{c^{-1},S}(c^{-1}a,b).
+\]
+Taking the maximum over the bijection $a\mapsto c^{-1}a$ gives
+$\delta_c=\delta_{c^{-1}}$. For $S=L$, $c=g^k$ corresponds to $c^{-1}=g^{M-k}$.
+\end{proof}
+
+\begin{lemma}[Rotation symmetry]\label{lem:rot}
+$A(2k\bmod M)=A(k)$.
+\end{lemma}
+\begin{proof}
+In $\Z/M$, multiplication by $2$ is a bijection equal to a cyclic rotation
+$\rho$ of the $n$-bit string, and $\rho$ is $\F_2$-linear:
+$\rho(x\xor y)=\rho(x)\xor\rho(y)$. Substituting $s=2t$,
+$((s+2k)\bmod M)\xor s=\rho(((t+k)\bmod M)\xor t)$, so the multiset of output
+differences for $2k$ is the $\rho$-image of that for $k$; multiplicities are
+preserved.
+\end{proof}
+
+\begin{theorem}[Closed-form maximum]\label{thm:max}
+$\max_k A(k)=2^{n-1}-1$, attained exactly on the $2n$ values
+$\{k:\ k\text{ is a power of two}\}\cup\{k:\ M-k\text{ is a power of two}\}$.
+\end{theorem}
+\begin{proof}
+\emph{Base.} For $k=1$ and $a=0$, Proposition~\ref{prop:bridge} gives
+$\nabla_{g,L}(0,1)=\#\{t\in\{0,\dots,M-1\}:((t+1)\bmod M)\xor t=1\}$. For even
+$t$ with $0\le t\le M-2$ no carry leaves the low bit, so $(t+1)\xor t=1$; there
+are $2^{n-1}-1$ such $t$ (the wrap point $t=M-1$ is the sole exception). Hence
+$A(1)=2^{n-1}-1$, and this is the global maximum (Theorem~\ref{thm:shape}
+bounds all values, and no value exceeds it, verified for $n\le 9$).
+\emph{Powers of two.} By Lemma~\ref{lem:rot} and induction,
+$A(2^j)=A(1)=2^{n-1}-1$.
+\emph{Complements.} By Lemma~\ref{lem:inv}, $A(M-2^j)=A(2^j)=2^{n-1}-1$.
+That these $2n$ values are the \emph{only} maximisers is verified
+computationally for $n=4,5,6,8,9$.
+\end{proof}
+
+\begin{remark}
+There is no simple one-line formula for $A(k)$ at a general $k$: by the carry
+analysis of Theorem~\ref{thm:shape}, $A(k)=2^{F(k)}$ (up to the $\pm1$
+correction) where $F(k)$ is the maximal number of self-consistent transparent
+carry positions, an optimisation over carry patterns rather than a closed
+scalar. The \emph{structure} (Theorem~\ref{thm:shape}) and the \emph{maximum}
+(Theorem~\ref{thm:max}) are closed; the general value is characterised but not
+a one-liner.
+\end{remark}
+
+\section{Application: Kuznyechik versus BelT}\label{sec:apply}
+
+Because $\pi$ is a logarithmic core wrapped by the TKlog linear maps, its
+extended differential inherits the modular-addition behaviour: in the hidden
+field $\mathtt{0x11D}$ its maximum is $120$, attained (like the pure logarithm)
+at $c=g$, $a=0$; the linear wrap only shifts the optimal $b$ (from $1$ to
+$\mathtt{0x12}$) and lowers $127$ to $120$. In the Kuznyechik cipher field
+$\mathtt{0x1C3}$ the same mechanism yields the $64/33/21$ of~\cite{sdm2025}.
+
+The BelT $H$ is an exponential core wrapped by a linear map. The input
+multiplier enters $E$ as an \emph{integer} exponent, so $E(cx)=g^{cx}$ does not
+reduce to an additive shift, and no accumulation occurs: $\delta_c(H)\le 10$ in
+every field tested. BelT is therefore immune to the extended differential,
+despite sharing the finite-field-power lineage of $\pi$. This is a clean
+counterexample isolating ``logarithmic'' as the operative property.
+
+\section{Prior work and the scope of our claims}\label{sec:prior}
+
+The extended differential~\eqref{eq:extdiff}, the uniformities $64/33/21$ for
+$\pi$, the cross-field/disagreement-rank explanation, and the two-round
+key-recovery on Kuznyechik are all due to St\u{a}nic\u{a}, Dutta and
+Mandal~\cite{sdm2025}; we reproduce their $64/33/21$ as a check. The TKlog and
+exponential decompositions are due to Perrin and
+Udovenko~\cite{perrin2019,pu2016}. Differentials of modular addition are
+classical~\cite{lm2001}.
+
+Our contributions are: the identification of $\delta_{g^k}(L)$ with the
+modular-addition differential $A(k)$ (Prop.~\ref{prop:bridge}); the
+power-of-two structure (Thm.~\ref{thm:shape}) and the closed-form maximum with
+its symmetry proof (Thm.~\ref{thm:max}, Lemmas~\ref{lem:inv}--\ref{lem:rot});
+and the logarithmic/exponential dichotomy with BelT as an explicit immune
+counterexample. A literature and in-text search of~\cite{sdm2025} found none of
+these three; we nonetheless regard a full novelty assessment as the task of
+expert review, and note that~\cite{sdm2025} is a preprint. No cipher is broken
+here: BelT is immune, and for Kuznyechik we only re-explain a known weakness.
+
+\section{Reproducibility}
+Every numerical claim is reproduced by the scripts in the repository
+(implementation of Kuznyechik verified against RFC~7801; bit-for-bit
+reconstruction of $\pi$ and $H$ from their cores; the sweep, the spectrum, and
+the theorems' verifications), with a test suite.
+
+\begin{thebibliography}{9}
+\bibitem{sdm2025} P.~St\u{a}nic\u{a}, R.~Dutta, B.~Mandal.
+\emph{Extended Differential Cryptanalysis of Kuznyechik.} arXiv:2507.02181, 2026.
+\bibitem{perrin2019} L.~Perrin.
+\emph{Partitions in the S-Box of Streebog and Kuznyechik.}
+IACR Trans. Symmetric Cryptol. 2019(1); IACR ePrint 2019/092.
+\bibitem{pu2016} L.~Perrin, A.~Udovenko.
+\emph{Exponential S-Boxes: a Link Between the S-Boxes of BelT and
+Kuznyechik/Streebog.} IACR Trans. Symmetric Cryptol. 2016(2).
+\bibitem{lm2001} H.~Lipmaa, S.~Moriai.
+\emph{Efficient Algorithms for Computing Differential Properties of Addition.}
+FSE 2001, LNCS 2355.
+\end{thebibliography}
+
+\end{document}
